@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = REPO_ROOT / "shared" / "fixtures" / "run_demo.json"
 GOLDEN_PAYLOAD = Path(__file__).resolve().parents[1] / "valuation" / "tests" / "fixtures" / "payload_golden.json"
 EXPECTED_IDENTITY = "roshanoss <214024362+roshanoss@users.noreply.github.com>"
-EXPECTED_FIXTURE_SHA = "b660a016fad74ba844d4bab8117856af9dd5116b9b94c8ceaa2f1e7a747e073b"
+EXPECTED_FIXTURE_SHA = "1455f316dafe054e79c24dec9365720f3180b9a8728822f3e2860c88f1a97ef8"
 ALLOWED_PREFIXES = ("backend/ingest/", "backend/peers/", "backend/valuation/")
 # The deployment image installs the root requirements; keep the four runtime
 # packages that ingest, peers and valuation import in that one list as well.

@@ -64,6 +64,7 @@ def data(*, only=None):
         row("0000001007", "Apex Design Labs, Inc.", "APEX", "7372", "2025-08-01", "0000001007-25-000001"),
         row("0000001008", "Old Web Systems, Inc.", "OLDW", "7372", "2023-01-01", "0000001008-25-000001"),
         row("0000001009", "NoTicker Systems, Inc.", None, "7372", "2025-02-01", "0000001009-25-000001"),
+        row(TARGET["cik"], "Figma, Inc.", "FIG", "7372", "2025-06-01", "0001579878-25-000001"),
     ]
     if only is not None:
         rows = [item for item in rows if item["_source"]["ciks"][0] in only]
