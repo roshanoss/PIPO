@@ -94,6 +94,15 @@ def _get_sandbox(archil_client: Any) -> Any:
     return _SANDBOX
 
 
+def _wake(sandbox: Any) -> None:
+    """A reused sandbox pauses after idle_ttl_seconds; uploads fail until it resumes."""
+    refresh = getattr(sandbox, "refresh", None)
+    if callable(refresh):
+        refresh()
+    if str(getattr(sandbox, "status", "")).lower() == "paused":
+        sandbox.resume()
+
+
 def reset_sandbox() -> None:
     global _SANDBOX
     _SANDBOX = None
@@ -115,6 +124,7 @@ def run_archil(
             ) from exc
     sandbox = _get_sandbox(archil_client)
     try:
+        _wake(sandbox)
         sandbox.files.upload_file(str(MATH_PATH), "/tmp/pipo_math.py")
         with tempfile.TemporaryDirectory(prefix="pipo-archil-") as directory:
             payload_path = Path(directory) / "payload.json"

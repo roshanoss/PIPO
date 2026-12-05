@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
+import os
 import sys
 from typing import Any, Optional, Sequence
 
@@ -17,6 +19,26 @@ from .inputs import (
     build_peer_set,
     try_build_target_input,
 )
+
+
+log = logging.getLogger(__name__)
+
+
+def _compute(payload: dict[str, Any]) -> tuple[dict[str, Any], str]:
+    """Run the math in-process, or in the Archil microVM when VALUATION_SANDBOX=archil.
+
+    The same math.py runs either way. If Archil fails, the run continues on the local
+    math and the diagnostics say so.
+    """
+    if (os.environ.get("VALUATION_SANDBOX") or "local").strip().lower() != "archil":
+        return valuation_math.compute(payload), "local"
+    from .sandbox import SandboxError, run_valuation
+
+    try:
+        return run_valuation(payload, mode="archil"), "archil"
+    except SandboxError as exc:
+        log.warning("Archil valuation failed, using local math: %s", exc)
+        return valuation_math.compute(payload), f"local (Archil failed: {str(exc)[:200]})"
 
 
 def unsupported_valuation(
@@ -73,8 +95,8 @@ def value_with_diagnostics(
         "peers": [_peer_payload(item) for item in peers],
         "actualIpoPrice": actual_ipo_price,
     }
-    result = valuation_math.compute(payload)
-    diagnostics = {"excluded": list(result.get("excluded") or [])}
+    result, ran_in = _compute(payload)
+    diagnostics = {"excluded": list(result.get("excluded") or []), "sandbox": ran_in}
 
     if result.get("method") == "unsupported":
         return (
