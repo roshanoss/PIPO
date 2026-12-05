@@ -58,6 +58,20 @@ def test_share_quote_fallback_rejects_a_number_on_an_unrelated_line():
     assert not fixed.verified
 
 
+def test_table_debt_fallback_reads_a_verified_row():
+    passage = SimpleNamespace(
+        id="p1",
+        filingId="f1",
+        charStart=0,
+        text="As of March 31, 2025\n(In thousands)\nTotal debt ..................\n— 330,526 —\n",
+    )
+    metric = e2e._table_debt_metric([passage], "Target", "2025-03-31")
+    assert metric is not None
+    assert metric.verified
+    assert metric.value == 330526
+    assert metric.unit == "USD_thousands"
+
+
 def test_target_latest_inputs_repairs_latest_cash_and_debt(monkeypatch):
     old_metrics = [
         metric("cash_and_equivalents", 487.0, "USD_millions", "2024-12-31"),

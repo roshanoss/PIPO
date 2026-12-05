@@ -24,6 +24,7 @@ from backend.agents.verify import normalize_ws, verify_metric
 from backend.ingest import passages
 from backend.peers.discover import discover_peers
 from backend.valuation.run import value_from_metrics
+from shared.schemas import Metric, Source
 
 DEFAULT_CACHE = Path(__file__).resolve().parent / ".cache" / "e2e"
 
@@ -162,6 +163,42 @@ def _complete_inputs(client: Any, chunks, entity: str, metrics, all_chunks=None)
     return _merge_metrics(metrics, [m for m in extra if m.verified])
 
 
+def _table_debt_metric(chunks, entity: str, period: str):
+    """Read a Total debt row deterministically when the model missed the table value."""
+    for passage in chunks:
+        text = passage.text
+        match = re.search(r"total debt", text, re.I)
+        if not match:
+            continue
+        line_start = text.rfind("\n", 0, match.start())
+        line_start = 0 if line_start < 0 else line_start
+        window = text[line_start : line_start + 700]
+        numbers = list(re.finditer(r"\d[\d,]{2,}", window))
+        if not numbers:
+            continue
+        positive = [item for item in numbers if float(item.group(0).replace(",", "")) > 0]
+        chosen = positive[0] if positive else numbers[0]
+        value = float(chosen.group(0).replace(",", ""))
+        lowered = text.casefold()
+        unit = "USD_thousands" if "in thousands" in lowered else "USD_millions" if "in millions" in lowered else "USD"
+        quote = window[: chosen.end()].strip()
+        candidate = Metric(
+            id="met_total_debt_table",
+            entity=entity,
+            name="total_debt",
+            value=value,
+            unit=unit,
+            period=period,
+            source=Source(filingId=passage.filingId, passageId=passage.id, quote=quote),
+            verified=False,
+            status="needs_review",
+        )
+        verified = verify_metric(candidate, [passage])
+        if verified.verified:
+            return verified
+    return None
+
+
 def _target_latest_inputs(client: Any, chunks, entity: str, metrics):
     """Prefer the latest prose/table values when a balance-sheet row cannot be verified."""
     latest = _latest_balance_date(metrics)
@@ -208,6 +245,12 @@ def _target_latest_inputs(client: Any, chunks, entity: str, metrics):
             extra = extract_metrics(debt_candidates, ["total_debt"], entity, client=client)
             extra = _reattach_quotes(extra, debt_candidates)
             metrics = _merge_metrics(metrics, [m for m in extra if m.verified])
+    if latest and not any(
+        m.verified and m.name == "total_debt" and m.period == latest for m in metrics
+    ):
+        table_debt = _table_debt_metric(chunks, entity, latest)
+        if table_debt is not None:
+            metrics = _merge_metrics(metrics, [table_debt])
     return metrics
 
 
