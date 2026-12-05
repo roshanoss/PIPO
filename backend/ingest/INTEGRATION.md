@@ -232,7 +232,7 @@ key. `GEMINI_API_KEY` must be in the environment or the repo-root `.env`.
 | --- | --- | --- |
 | `SEC_USER_AGENT` | Live EDGAR | Falls back to a development User-Agent with a contact address. Set a real company/contact in shared environments. |
 | `GEMINI_API_KEY` | Extraction and optional peer ranking | Extraction is skipped by the offline tests; the live E2E exits 2. Peer ranking falls back to deterministic order. |
-| `YOUCOM_API_KEY` | Optional web citations for peers | Discovery continues with EDGAR citations only. |
+| `YOU_COM_KEY` (or legacy `YOUCOM_API_KEY`) | Optional web citations for peers | Discovery continues with EDGAR citations only. |
 | `ARCHIL_API_KEY`, `ARCHIL_REGION` | Remote sandbox | V5 uses the local subprocess path and reports Archil skipped. |
 | `PIPO_CACHE_DIR` | Cache location | Uses `backend/ingest/.cache/edgar`; `backend/ingest/.cache/e2e` for the E2E runner. |
 | `VALUATION_SANDBOX` | Sandbox selection | `local`; set to `archil` to use the microVM. |

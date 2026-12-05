@@ -128,6 +128,8 @@ def test_ingest_company_builds_all_filings_and_persists(tmp_path):
         persist=lambda kind, records: persisted.append((kind, len(records))),
     )
     assert result.ok
+    assert isinstance(result, tuple)
+    assert result[0] == result.filings and result[1] == result.passages
     assert [filing.form for filing in result.filings] == ["S-1", "S-1/A", "S-1/A", "424B4"]
     assert result.company["first_s1_date"] == "2025-07-01"
     assert result.company["sic"] == "7372"

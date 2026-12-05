@@ -32,13 +32,20 @@ PER_SHARE_UNITS = frozenset({"USD_per_share", "USD"})
 SHARE_UNITS = frozenset({"shares", "shares_thousands", "shares_millions", "count"})
 
 PEER_NAMES = {
-    "ipo_price": "ipo_price",
-    "shares": "shares_outstanding_post_ipo",
-    "cash": "cash_and_equivalents",
-    "debt": "total_debt",
-    "revenue": "revenue",
-    "ebitda": "ebitda",
-    "book_equity": "stockholders_equity",
+    "ipo_price": ("ipo_price",),
+    "shares": ("shares_outstanding_post_ipo", "shares_outstanding_after_offering", "shares_outstanding"),
+    "cash": ("cash_and_equivalents", "cash_and_cash_equivalents", "cash"),
+    "debt": (
+        "total_debt",
+        "debt",
+        "total_borrowings",
+        "borrowings",
+        "notes_payable",
+        "total_notes_payable",
+    ),
+    "revenue": ("revenue", "total_revenue", "total_net_revenue"),
+    "ebitda": ("ebitda", "adjusted_ebitda"),
+    "book_equity": ("stockholders_equity", "total_stockholders_equity", "book_equity"),
 }
 
 TARGET_NAMES = {
@@ -135,6 +142,17 @@ def _pick(
             preference = 1
         elif prefer == "fy" and re.fullmatch(r"FY\s*\d{4}", period.strip(), re.IGNORECASE):
             preference = 1
+        elif prefer == "cash":
+            quote = (metric.source.quote or "").casefold()
+            # "cash, cash equivalents, and marketable securities" is a broader line.
+            if "marketable" not in quote and "restricted" not in quote:
+                preference = 1
+        elif prefer == "shares":
+            quote = (metric.source.quote or "").casefold()
+            # A prospectus can list Class A, Class B and Class C separately; prefer
+            # the total line when the extractor captured both the total and a class.
+            if "total" in quote or "class a, class b, and class c" in quote:
+                preference = 1
         return preference, _period_key(period), metric.id
 
     return max(candidates, key=rank)
@@ -176,13 +194,13 @@ def _selected(metric: Optional[Metric], kind: str, *, positive: bool) -> Optiona
 def build_peer_inputs(peer: Peer, metrics: Sequence[Metric]) -> PeerInput:
     usable_metrics = usable(metrics)
     selections = {
-        "ipo_price": _pick(usable_metrics, [PEER_NAMES["ipo_price"]], prefer="ipo"),
-        "shares": _pick(usable_metrics, [PEER_NAMES["shares"]], prefer="ipo"),
-        "cash": _pick(usable_metrics, [PEER_NAMES["cash"]]),
-        "debt": _pick(usable_metrics, [PEER_NAMES["debt"]]),
-        "revenue": _pick(usable_metrics, [PEER_NAMES["revenue"]], prefer="fy"),
-        "ebitda": _pick(usable_metrics, [PEER_NAMES["ebitda"]], prefer="fy"),
-        "book_equity": _pick(usable_metrics, [PEER_NAMES["book_equity"]], prefer="fy"),
+        "ipo_price": _pick(usable_metrics, PEER_NAMES["ipo_price"], prefer="ipo"),
+        "shares": _pick(usable_metrics, PEER_NAMES["shares"], prefer="shares"),
+        "cash": _pick(usable_metrics, PEER_NAMES["cash"], prefer="cash"),
+        "debt": _pick(usable_metrics, PEER_NAMES["debt"]),
+        "revenue": _pick(usable_metrics, PEER_NAMES["revenue"], prefer="fy"),
+        "ebitda": _pick(usable_metrics, PEER_NAMES["ebitda"], prefer="fy"),
+        "book_equity": _pick(usable_metrics, PEER_NAMES["book_equity"], prefer="fy"),
     }
     missing = [key for key in ("ipo_price", "shares") if selections[key] is None]
     if missing:
@@ -254,9 +272,9 @@ def build_target_input(
     usable_metrics = usable(metrics)
     selections = {
         "revenue": _pick(usable_metrics, TARGET_NAMES["revenue"], prefer="fy"),
-        "cash": _pick(usable_metrics, TARGET_NAMES["cash"]),
+        "cash": _pick(usable_metrics, TARGET_NAMES["cash"], prefer="cash"),
         "debt": _pick(usable_metrics, TARGET_NAMES["debt"]),
-        "shares": _pick(usable_metrics, TARGET_NAMES["shares"], prefer="ipo"),
+        "shares": _pick(usable_metrics, TARGET_NAMES["shares"], prefer="shares"),
         "ebitda": _pick(usable_metrics, TARGET_NAMES["ebitda"], prefer="fy"),
         "book_equity": _pick(usable_metrics, TARGET_NAMES["book_equity"], prefer="fy"),
     }

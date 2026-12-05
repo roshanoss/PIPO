@@ -17,7 +17,7 @@ import html as html_lib
 import json
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Iterable, Optional, Sequence
 
@@ -62,6 +62,21 @@ PRIORITY_SECTION_RE = re.compile(
     r"selected(?: consolidated)? financial|capitalization|the offering|cover",
     re.IGNORECASE,
 )
+# Real prospectuses bury these in tables rather than clean section headings.
+STRONG_METRIC_HINTS = (
+    r"initial public offering price",
+    r"to be outstanding after this offering",
+    r"total class a, class b, and class c common stock",
+    r"cash and cash equivalents",
+    r"total debt",
+    r"total revenue|total net revenue",
+)
+METRIC_HINT_RE = re.compile("|".join(STRONG_METRIC_HINTS), re.IGNORECASE)
+BALANCE_SHEET_RE = re.compile(
+    r"(?:condensed\s+)?(?:consolidated\s+)?balance\s+sheets?|"
+    r"statements?\s+of\s+financial\s+position",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -71,14 +86,30 @@ class SectionSpan:
     end: Optional[int] = None
 
 
-@dataclass
-class IngestResult:
-    ok: bool
-    company: dict[str, Any]
-    filings: list[Filing]
-    passages: list[Passage]
-    warnings: list[str] = field(default_factory=list)
-    reason: Optional[str] = None
+class IngestResult(tuple):
+    """Ingest diagnostics plus ``(filings, passages)`` for legacy callers.
+
+    The named attributes are the public contract; indexing and unpacking let the
+    existing orchestrator consume the same result without a second ingest.
+    """
+
+    def __new__(
+        cls,
+        ok: bool,
+        company: dict[str, Any],
+        filings: list[Filing],
+        passages: list[Passage],
+        warnings: Optional[list[str]] = None,
+        reason: Optional[str] = None,
+    ) -> "IngestResult":
+        instance = super().__new__(cls, (list(filings), list(passages)))
+        instance.ok = ok
+        instance.company = company
+        instance.filings = list(filings)
+        instance.passages = list(passages)
+        instance.warnings = list(warnings or [])
+        instance.reason = reason
+        return instance
 
     def __bool__(self) -> bool:
         return self.ok
@@ -494,10 +525,52 @@ def cover_and_summary_passages(
         seen.add(passage.id)
         total += len(passage.text)
 
-    for passage in ordered[:3]:
-        add(passage)
+    # Balance sheets are often deep in the document and label the line simply "Cash".
+    # Reserve room for the statement and its rows before the large cover passages.
+    by_filing: dict[str, list[Passage]] = {}
+    for passage in ordered:
+        by_filing.setdefault(passage.filingId, []).append(passage)
+    for filing_passages in by_filing.values():
+        windows: list[tuple[int, int]] = []
+        for index, passage in enumerate(filing_passages):
+            if not (
+                BALANCE_SHEET_RE.search(passage.text)
+                and re.search(r"\bassets\b|\bcurrent assets\b", passage.text, re.I)
+            ):
+                continue
+            window_text = " ".join(p.text for p in filing_passages[index : index + 8])
+            score = 0
+            if re.search(r"\bcash\b", window_text, re.I):
+                score += 2
+            if re.search(r"\d", window_text):
+                score += 1
+            if re.search(r"\b(?:total )?current assets\b", window_text, re.I):
+                score += 1
+            windows.append((score, index))
+        for _, index in sorted(windows, reverse=True)[:3]:
+            for following in filing_passages[index : index + 8]:
+                add(following)
+    for filing_passages in by_filing.values():
+        for passage in filing_passages[:3]:
+            add(passage)
+    # The cover and offering table carry IPO price and post-IPO share counts; the
+    # balance sheet carries cash and debt. Prefer a couple of passages per hint even
+    # when section headings are noisy or absent.
+    for pattern in STRONG_METRIC_HINTS:
+        matched = 0
+        for passage in ordered:
+            if passage.id in seen:
+                continue
+            if re.search(pattern, passage.text, re.IGNORECASE) and re.search(r"\d", passage.text):
+                add(passage)
+                matched += 1
+                if matched >= 2:
+                    break
     for passage in ordered:
         if PRIORITY_SECTION_RE.search(passage.section or ""):
+            add(passage)
+    for passage in ordered:
+        if METRIC_HINT_RE.search(passage.text):
             add(passage)
     if not selected:
         for passage in ordered:

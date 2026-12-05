@@ -3,7 +3,12 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from backend.peers import discover
-from backend.peers.discover import PeerDiscoveryError, discover_peers, fetch_efts_424b4
+from backend.peers.discover import (
+    PeerDiscoveryError,
+    PeerDiscoveryResult,
+    discover_peers,
+    fetch_efts_424b4,
+)
 
 TARGET = {
     "cik": "0001579878",
@@ -117,6 +122,26 @@ def run(rows=None, profiles=None, **kwargs):
     kwargs.setdefault("searcher", searcher)
     kwargs.setdefault("ranker", lambda candidates: [])
     return discover_peers(TARGET, fetcher=fake, **kwargs), fake
+
+
+def test_peer_result_is_a_peer_list_with_named_diagnostics():
+    from shared.schemas import Peer
+
+    peer = Peer(
+        id="peer_1",
+        company="Peer",
+        cik="0000000001",
+        ipoDate="2025-01-01",
+        reason="comparable",
+        citations=[],
+        decision="proposed",
+    )
+    result = PeerDiscoveryResult(True, [peer], [], ["warning"], [])
+    assert list(result) == [peer]
+    assert result[0] is peer
+    assert result["peers"] == [peer]
+    assert result["ok"] is True
+    assert result.get("warnings") == ["warning"]
 
 
 def test_discovers_as_of_valid_peers_with_citations():

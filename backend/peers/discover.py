@@ -36,7 +36,7 @@ MAX_PEERS = 8
 SHORTLIST = 18
 SPAC_SICS = {"6770"}
 YDC_URL = "https://ydc-index.io/v1/search"
-DEFAULT_RANK_MODEL = "gemini-4-hydrogen"
+DEFAULT_RANK_MODEL = "gemini-3.5-flash-lite"
 
 
 class PeerDiscoveryError(RuntimeError):
@@ -270,7 +270,7 @@ def _enrich(
 
 def _youcom_search(query: str, *, count: int = 5) -> list[dict[str, str]]:
     """Best-effort cited web results. Missing key or an API error yields no citations."""
-    api_key = os.environ.get("YOUCOM_API_KEY")
+    api_key = os.environ.get("YOU_COM_KEY") or os.environ.get("YOUCOM_API_KEY")
     if not api_key:
         return []
     body = json.dumps({"query": query, "count": count}).encode("utf-8")
@@ -357,7 +357,7 @@ def _gemini_rank(candidates: Sequence[dict[str, Any]]) -> list[dict[str, str]]:
             ),
             response_mime_type="application/json",
             response_json_schema=schema,
-            max_output_tokens=2000,
+            max_output_tokens=4000,
             temperature=0.0,
         )
         response = client.models.generate_content(
@@ -461,11 +461,43 @@ def _citations(candidate: Candidate, web: Sequence[dict[str, str]]) -> list[Cita
     return citations
 
 
+class PeerDiscoveryResult(list):
+    """A list of peers that also carries the named discovery diagnostics."""
+
+    def __init__(
+        self,
+        ok: bool,
+        peers: Sequence[Peer],
+        excluded: Sequence[dict[str, str]],
+        warnings: Sequence[str],
+        filings: Sequence[Filing],
+    ) -> None:
+        super().__init__(peers)
+        self.ok = ok
+        self.excluded = list(excluded)
+        self.warnings = list(warnings)
+        self.filings = list(filings)
+
+    def __getitem__(self, key):  # type: ignore[override]
+        if isinstance(key, str):
+            if key == "peers":
+                return list(self)
+            return getattr(self, key)
+        return super().__getitem__(key)
+
+    def get(self, key: str, default: Any = None) -> Any:
+        return self[key] if key in {"ok", "peers", "excluded", "warnings", "filings"} else default
+
+    def keys(self) -> tuple[str, ...]:
+        return ("ok", "peers", "excluded", "warnings", "filings")
+
+
 def discover_peers(
-    target: dict[str, Any],
+    target: dict[str, Any] | str,
+    as_of: Optional[str] = None,
+    cik: Optional[str] = None,
     *,
     limit: int = MAX_PEERS,
-    as_of: Optional[str] = None,
     persist: Optional[Callable[[str, Sequence[Any]], None]] = None,
     on_event: Optional[Callable[[str, str], None]] = None,
     fetcher: Optional[HttpFetcher] = None,
@@ -484,6 +516,18 @@ def discover_peers(
     searcher = searcher or _youcom_search
     ranker = ranker if ranker is not None else _gemini_rank
 
+    if isinstance(target, str):
+        from backend.ingest import ingest_company
+
+        resolved = ingest_company(target, as_of=as_of, fetcher=fetcher, refresh=refresh)
+        if not resolved.ok:
+            return PeerDiscoveryResult(
+                False, [], [], [resolved.reason or "target company could not be resolved"], []
+            )
+        target = dict(resolved.company)
+    if cik:
+        target = {**target, "cik": cik}
+
     target_cik = edgar.normalize_cik(target.get("cik") or "")
     target_sic = re.sub(r"\D", "", str(target.get("sic") or ""))[:4]
     first_s1 = str(target.get("first_s1_date") or "")
@@ -500,13 +544,9 @@ def discover_peers(
     excluded: dict[str, Excluded] = {}
     hits = fetch_efts_424b4(window_start, window_end, fetcher=fetcher, refresh=refresh)
     if not hits:
-        return {
-            "ok": False,
-            "peers": [],
-            "excluded": [],
-            "warnings": ["EDGAR full-text search returned no 424B4 filings in the window."],
-            "filings": [],
-        }
+        return PeerDiscoveryResult(
+            False, [], [], ["EDGAR full-text search returned no 424B4 filings in the window."], []
+        )
 
     by_cik: dict[str, Candidate] = {}
     for hit in hits:
@@ -526,13 +566,13 @@ def discover_peers(
 
     candidates = _deterministic_order(list(by_cik.values()))
     if not candidates:
-        return {
-            "ok": False,
-            "peers": [],
-            "excluded": [item.__dict__ for item in excluded.values()],
-            "warnings": ["No as-of-valid peer candidates matched the target's SIC code."],
-            "filings": [],
-        }
+        return PeerDiscoveryResult(
+            False,
+            [],
+            [item.__dict__ for item in excluded.values()],
+            ["No as-of-valid peer candidates matched the target's SIC code."],
+            [],
+        )
 
     emit("peers_proposed", f"{len(candidates)} candidates share the target's SIC")
     shortlist = candidates[:SHORTLIST]
@@ -555,13 +595,13 @@ def discover_peers(
 
     confirmed.sort(key=lambda item: (item.sic_tier, _days_between(item.ipo_date, anchor), item.cik))
     if not confirmed:
-        return {
-            "ok": False,
-            "peers": [],
-            "excluded": [item.__dict__ for item in excluded.values()],
-            "warnings": confirm_errors[:5] or ["No peer 424B4 could be confirmed through EDGAR."],
-            "filings": [],
-        }
+        return PeerDiscoveryResult(
+            False,
+            [],
+            [item.__dict__ for item in excluded.values()],
+            confirm_errors[:5] or ["No peer 424B4 could be confirmed through EDGAR."],
+            [],
+        )
 
     web_by_peer: dict[str, list[dict[str, str]]] = {}
     for candidate in confirmed:
@@ -605,13 +645,13 @@ def discover_peers(
         persist("peers", peers)
 
     emit("peers_proposed", f"{len(peers)} peers proposed for review")
-    return {
-        "ok": len(peers) >= MIN_USABLE_PEERS,
-        "peers": peers,
-        "excluded": [item.__dict__ for item in excluded.values()],
-        "warnings": warnings,
-        "filings": peer_filings,
-    }
+    return PeerDiscoveryResult(
+        len(peers) >= MIN_USABLE_PEERS,
+        peers,
+        [item.__dict__ for item in excluded.values()],
+        warnings,
+        peer_filings,
+    )
 
 
 def select_method_hint(sic: Optional[str]) -> str:
@@ -636,6 +676,7 @@ __all__ = [
     "MIN_PEERS",
     "Candidate",
     "PeerDiscoveryError",
+    "PeerDiscoveryResult",
     "discover_peers",
     "fetch_efts_424b4",
     "rank_candidates",

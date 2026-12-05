@@ -83,7 +83,14 @@ def _get_sandbox(archil_client: Any) -> Any:
             idle_ttl_seconds=3600,
         )
     except Exception as exc:  # noqa: BLE001 - surface a plain reason
-        raise SandboxError(f"could not create the Archil sandbox: {exc}") from exc
+        # A warm sandbox survives process restarts; reuse it instead of failing.
+        try:
+            existing = list(getattr(archil_client, "list_sandboxes")(name=SANDBOX_NAME))  # type: ignore[misc]
+        except Exception:
+            existing = []
+        if not existing:
+            raise SandboxError(f"could not create the Archil sandbox: {exc}") from exc
+        _SANDBOX = existing[0]
     return _SANDBOX
 
 
@@ -108,12 +115,12 @@ def run_archil(
             ) from exc
     sandbox = _get_sandbox(archil_client)
     try:
-        sandbox.files.upload_file(str(MATH_PATH), "/workspace/math.py")
+        sandbox.files.upload_file(str(MATH_PATH), "/tmp/pipo_math.py")
         with tempfile.TemporaryDirectory(prefix="pipo-archil-") as directory:
             payload_path = Path(directory) / "payload.json"
             payload_path.write_text(json.dumps(payload), encoding="utf-8")
-            sandbox.files.upload_file(str(payload_path), "/workspace/payload.json")
-        result = sandbox.exec("python3 /workspace/math.py /workspace/payload.json")
+            sandbox.files.upload_file(str(payload_path), "/tmp/pipo_payload.json")
+        result = sandbox.exec("python3 /tmp/pipo_math.py /tmp/pipo_payload.json")
     except SandboxError:
         raise
     except Exception as exc:  # noqa: BLE001 - surface a plain reason

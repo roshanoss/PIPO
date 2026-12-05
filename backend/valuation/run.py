@@ -113,14 +113,25 @@ def value_with_diagnostics(
 
 
 def value(
-    target: TargetInput,
-    peers: Sequence[PeerInput],
+    target: TargetInput | Sequence[Metric],
+    peers: Sequence[PeerInput] | Sequence[Metric],
+    method: Optional[str] = None,
     *,
     sic: Optional[str] = None,
-    method: Optional[str] = None,
     actual_ipo_price: Optional[float] = None,
 ) -> Valuation:
-    """Schema-valid valuation; call ``value_with_diagnostics`` for exclusion reasons."""
+    """Schema-valid valuation; call ``value_with_diagnostics`` for exclusion reasons.
+
+    The second list form is the older orchestrator call. It has no peer inputs and
+    therefore returns an explicit unsupported result instead of a TypeError or a
+    silent fixture fallback.
+    """
+    if isinstance(target, (list, tuple)):
+        return unsupported_valuation(
+            "The orchestrator passed a metric list without approved peer inputs; "
+            "use value_from_metrics with the discovered peers.",
+            actual_ipo_price,
+        )
     valuation, _ = value_with_diagnostics(
         target,
         peers,
@@ -149,9 +160,19 @@ def value_from_metrics(
             "excluded": input_excluded
         }
     if not peer_inputs:
+        # Surface a target problem (for example missing debt) before the peer-count problem.
+        probe, _ = value_with_diagnostics(
+            target,
+            [],
+            sic=sic if sic is not None else target.sic,
+            method=method,
+            actual_ipo_price=actual_ipo_price,
+        )
+        if probe.method == "unsupported" and probe.unsupportedReason and "Only 0 peers" not in probe.unsupportedReason:
+            return probe, {"excluded": input_excluded}
         return unsupported_valuation(
-            "No peer has all five verified valuation inputs (IPO price, post-IPO "
-            "shares, cash, debt and trailing revenue).",
+            "No peer has a verified IPO price and post-IPO share count, so no "
+            "comparable multiple can be built.",
             actual_ipo_price,
         ), {"excluded": input_excluded}
     valuation, diagnostics = value_with_diagnostics(

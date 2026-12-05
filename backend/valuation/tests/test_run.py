@@ -151,6 +151,24 @@ def test_value_from_metrics_reports_peers_that_cannot_be_used():
     assert any("total debt is missing" in item["reason"] for item in diagnostics["excluded"])
 
 
+def test_legacy_core_call_returns_a_plain_unsupported_result():
+    valuation = value([], [], "ev_revenue")
+    assert valuation.method == "unsupported"
+    assert "approved peer inputs" in valuation.unsupportedReason
+
+
+def test_value_from_metrics_missing_target_debt_with_no_peers_is_the_first_reason():
+    company = {"name": "Target", "cik": "1", "sic": "7372"}
+    target_metrics = [
+        metric("revenue", 600.0, "USD_millions", "FY2025", entity="Target"),
+        metric("cash_and_equivalents", 150.0, "USD_millions", "2025-12-31", entity="Target"),
+        metric("shares_outstanding_post_ipo", 120.0, "shares_millions", "IPO", entity="Target"),
+    ]
+    valuation, _ = value_from_metrics(company, target_metrics, [], {})
+    assert valuation.method == "unsupported"
+    assert "target debt is missing" in valuation.unsupportedReason
+
+
 def test_value_from_metrics_missing_target_debt_is_a_reason():
     company = {"name": "Target", "cik": "1", "sic": "7372"}
     target_metrics = [
@@ -184,7 +202,7 @@ def test_value_from_metrics_with_no_peers_is_unsupported():
     ]
     valuation, _ = value_from_metrics(company, target_metrics, [], {})
     assert valuation.method == "unsupported"
-    assert "No peer has all five" in valuation.unsupportedReason
+    assert "No peer has a verified IPO price" in valuation.unsupportedReason
 
 
 def test_cli_prints_the_math_result(tmp_path, capsys):

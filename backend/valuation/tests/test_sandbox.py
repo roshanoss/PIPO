@@ -27,7 +27,7 @@ class FakeSandbox:
         self.uploads[remote] = Path(local).read_bytes()
 
     def exec(self, command):
-        payload = json.loads(self.uploads["/workspace/payload.json"])
+        payload = json.loads(self.uploads["/tmp/pipo_payload.json"])
         result = sandbox.run_local(payload)
         return SimpleNamespace(exit_code=0, stdout=json.dumps(result), stderr="")
 
@@ -53,8 +53,8 @@ def test_archil_path_uploads_the_same_math_and_payload():
     assert fake.created == 1
     assert fake.kwargs["base_image"] == "python:3.13"
     assert fake.kwargs["name"] == "pipo-valuation"
-    assert "/workspace/math.py" in fake.sandbox.uploads
-    assert b"def compute" in fake.sandbox.uploads["/workspace/math.py"]
+    assert "/tmp/pipo_math.py" in fake.sandbox.uploads
+    assert b"def compute" in fake.sandbox.uploads["/tmp/pipo_math.py"]
     # A second run reuses the warm sandbox.
     assert sandbox.run_valuation(payload, mode="archil", archil_client=fake) == result
     assert fake.created == 1
