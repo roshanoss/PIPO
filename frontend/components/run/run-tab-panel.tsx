@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { MetricsTable } from "./metrics-table";
+import { ValuationPanel } from "./valuation/valuation-panel";
 import { parseRunTab, runTabs } from "./run-tabs";
 
 const upcomingUnit: Record<string, string> = {
@@ -18,7 +18,7 @@ interface Props {
 export function RunTabPanel({ runId }: Props) {
   const tab = parseRunTab(useSearchParams().get("tab"));
 
-  if (tab === "valuation") return <MetricsTable runId={runId} />;
+  if (tab === "valuation") return <ValuationPanel runId={runId} />;
 
   const label = runTabs.find((t) => t.id === tab)?.label ?? "";
   return (

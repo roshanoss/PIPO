@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01–03 done. Next: unit 04 (Valuation football field).
+- Build: units 01–04 done. Next: unit 05 (Review queue & export gate).
 
 ## Current Goal
 
@@ -16,6 +16,7 @@ Update this file after every meaningful implementation change.
 - Unit 02: Data layer (`context/specs/02-data-layer.md`), started 2026-12-05. Implemented: `lib/schemas.ts` (Zod mirrors with compile-time contract checks), `lib/api.ts` (fixture mode + typed `ApiError`), `lib/format.ts`, `lib/queries.ts`, TanStack Query provider, `/runs/[runId]` header with a temporary debug metric list. Build, tsc and lint pass; `/runs/run_demo` and `/runs/nope` checked in the browser.
 - Shell polish (2026-12-05, Joey asked, impeccable polish): app bar, dark `shadow-container`, run header with meta row and mode/stage pills, URL-synced underline tabs (`?tab=`, default `valuation`; other tabs show a placeholder naming their unit), metrics table with source filing and `StatusBadge`, dev badge hidden. Added `frontend/PRODUCT.md` (impeccable context, derived from the context files). `ui-context.md` updated to match.
 - Unit 03: Source drawer & ValueCell (`context/specs/03-source-drawer.md`), 2026-12-05. `ValueCell` (verified / needs-review / open states) opens a non-modal 480px drawer (framer-motion slide, reduced-motion aware) that fetches the passage via `usePassage`, shows filing form, date, section and "View on SEC", and fades in the highlighted quote (or warns if the quote is not verbatim). The panel area pads right while the drawer is open so every number stays clickable. Metrics table values are ValueCells. Checked in the browser: open, swap, Escape, focus return.
+- Unit 04: Valuation, static (`context/specs/04-valuation.md`), 2026-12-05. SVG football field: hatched peer-implied range with median tick, filed range per filing (selected from `price_range_*` metrics and diff versions, never computed), shared $2 axis; peer multiples table with inputs as ValueCells and multiples as `CalculatedValue` (dotted, not clickable). Replaced the temporary metrics table. Checked in the browser with the drawer open.
 - Six context files drafted from the official templates (2026-12-04).
 - Build plan `context/specs/00-build-plan.md` with 11 frontend units (2026-12-04).
 
@@ -27,16 +28,17 @@ Update this file after every meaningful implementation change.
 
 Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
 
-1. Unit 04 Valuation: static SVG football field (peer-implied range, filed ranges, median ticks, actual-price line), numbers as ValueCells; no animation.
-2. Unit 05 Review queue & export gate: open count, resolve, Export blocked with the 409 reason. Fixture mode keeps mutations in the query cache.
-3. Unit 08 Peer review: cards with reason, citations, Approve / Reject.
-4. Unit 07 Changes: S-1 vs S-1/A diff table, tie-out rows.
-5. Unit 09 Setup & progress: start form with example chips; stage list.
-6. Unit 06 Reveal (minimal): queue at zero unlocks export and shows the actual IPO price line.
-7. Unit 10 API wiring, then unit 11 polish.
+1. Unit 05 Review queue & export gate: open count, resolve, Export blocked with the 409 reason. Fixture mode keeps mutations in the query cache.
+2. Unit 08 Peer review: cards with reason, citations, Approve / Reject.
+3. Unit 07 Changes: S-1 vs S-1/A diff table, tie-out rows.
+4. Unit 09 Setup & progress: start form with example chips; stage list.
+5. Unit 06 Reveal (minimal): queue at zero unlocks export and shows the actual IPO price line.
+6. Unit 10 API wiring, then unit 11 polish.
 
 ## Open Questions
 
+- Extraction gap (Koushik): the S-1/A (Nov 10) passage says "between $26.00 and $28.00 per share", but the fixture only has the $26.00 low (diff item). The football field shows "high not in extracted data" rather than inventing $28.00.
+- `valuation.actualIpoPrice` has no `Source`, so the reveal line cannot open a passage. Ask Koushik for a sourced metric (e.g. the 424B4 price) before unit 06.
 - API mode: `getRunBundle` calls `GET /runs/:id`, which is not in the endpoint map (the backend exposes per-resource routes). Unit 10 must either compose the bundle from those routes or ask Hide for a bundle endpoint.
 - Share counts are formatted as `152.4M shares`; `ui-context.md` does not define a share format. Confirm.
 - Spec 01 asks for Tailwind colors `link-underline` (`--accent-link-underline`), `info` (`--state-info`) and `chart-4`, but `ui-context.md` defines no such tokens. Left out of unit 01; add the tokens to `ui-context.md` first if they are needed.
