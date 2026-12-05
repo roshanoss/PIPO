@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01–09 done. Next: unit 10 (API wiring).
+- Build: units 01–09 done; unit 11 motion pass done. Unit 10 (API wiring) blocked on `GET /runs/{id}` from Hide.
 
 ## Current Goal
 
@@ -16,6 +16,7 @@ Update this file after every meaningful implementation change.
 - Unit 02: Data layer (`context/specs/02-data-layer.md`), started 2026-12-05. Implemented: `lib/schemas.ts` (Zod mirrors with compile-time contract checks), `lib/api.ts` (fixture mode + typed `ApiError`), `lib/format.ts`, `lib/queries.ts`, TanStack Query provider, `/runs/[runId]` header with a temporary debug metric list. Build, tsc and lint pass; `/runs/run_demo` and `/runs/nope` checked in the browser.
 - Shell polish (2026-12-05, Joey asked, impeccable polish): app bar, dark `shadow-container`, run header with meta row and mode/stage pills, URL-synced underline tabs (`?tab=`, default `valuation`; other tabs show a placeholder naming their unit), metrics table with source filing and `StatusBadge`, dev badge hidden. Added `frontend/PRODUCT.md` (impeccable context, derived from the context files). `ui-context.md` updated to match.
 - Unit 03: Source drawer & ValueCell (`context/specs/03-source-drawer.md`), 2026-12-05. `ValueCell` (verified / needs-review / open states) opens a non-modal 480px drawer (framer-motion slide, reduced-motion aware) that fetches the passage via `usePassage`, shows filing form, date, section and "View on SEC", and fades in the highlighted quote (or warns if the quote is not verbatim). The panel area pads right while the drawer is open so every number stays clickable. Metrics table values are ValueCells. Checked in the browser: open, swap, Escape, focus return.
+- Unit 11 (part 1): Motion pass (`context/specs/11-polish.md`), 2026-12-05. Football field bars grow outward (implied from its median, filed from centre, 60ms row stagger; labels visible throughout); the actual IPO line drops in on reveal; a bell swings beside the reveal result with a Web Audio chime (auto only after a user gesture, once per run; bell click replays); a circling `brand` border beam on Export when the queue clears. Reduced motion: no movement, static ring. Checked in the browser.
 - Unit 06: Reveal, minimal (`context/specs/06-reveal.md`), 2026-12-05. Backtest only: while review items are open the Valuation tab shows a locked note with the open count and a link to Review; at zero, a dashed `chart-actual` line and label at `valuation.actualIpoPrice` ($27.00), a legend entry and the line "landed inside / above / below the peer-implied range" (comparison only, no math); the price is a ValueCell opening the 424B4 `ipo_price` metric Koushik added (a52bd19). Review export bar links to the reveal. No bell, chime or beam (unit 11). Checked in the browser.
 - Unit 09: Setup & progress (`context/specs/09-setup-progress.md`), 2026-12-05. `/` is the start page (company/ticker, as-of, Backtest/Live, Start → `POST /runs`, then `/runs/:id?tab=progress`) with a one-click Northwind example chip and a demo-data note; replaces the unit 01 token page. Progress tab: 9 stages, done/active/pending from `run.stage`, count-only summaries, links to Review. `RunTabPanel` is now an exhaustive switch (no placeholders left). SSE live updates are unit 10.
 - Unit 07: Changes (`context/specs/07-changes.md`), 2026-12-05. Changes tab: one table of diff items (tie-out, inconsistent, changed), values per filing as ValueCells (old value `superseded`: struck, muted), backend note, linked review status; tie-out rows tinted `error-bg`. Added `formatShortDate`. Football field now shows the full S-1/A $26–$28 range from the updated fixture. Checked in the browser with the drawer open.
@@ -33,8 +34,8 @@ Update this file after every meaningful implementation change.
 
 Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
 
-1. Unit 10 API wiring: needs the deployed API URL and `backend/core` wired to Roshan's modules.
-2. Unit 11 polish (reveal bell/chime, beam, motion, maybe 3D).
+1. Unit 10 API wiring: needs `GET /runs/{id}` (full RunBundle) from Hide and the Railway URL.
+2. Unit 11 rest: walk the demo script for the video (states, spacing, timing); progress-feed orb if time.
 
 ## Open Questions
 

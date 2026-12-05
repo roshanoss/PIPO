@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Lock } from "lucide-react";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Bell, Lock } from "lucide-react";
 import type { Metric, Range, ValuationMethod } from "@shared/schemas";
 import { fromMetric, ValueCell } from "@/components/shared/value-cell";
+import { canAutoplay, playChime } from "@/lib/chime";
 import { formatMetric } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
 import { FootballField } from "./football-field";
@@ -60,6 +63,7 @@ export function ValuationPanel({ runId }: Props) {
         </div>
         {revealed && valuation.actualIpoPrice !== undefined && (
           <RevealResult
+            runId={runId}
             actual={valuation.actualIpoPrice}
             implied={valuation.impliedPricePerShare}
             metric={data.metrics.find(
@@ -112,11 +116,51 @@ export function ValuationPanel({ runId }: Props) {
 
 // Where the actual price landed against the peer-implied range: a comparison
 // of backend numbers, nothing calculated.
+// Runs whose reveal already chimed in this page session.
+const chimed = new Set<string>();
+
+// Swings once when the reveal appears; a click swings again and replays the chime.
+function RevealBell({ runId }: { runId: string }) {
+  const reduce = useReducedMotion();
+  const [swing, setSwing] = useState(0);
+
+  useEffect(() => {
+    if (chimed.has(runId) || !canAutoplay()) return;
+    chimed.add(runId);
+    playChime();
+  }, [runId]);
+
+  return (
+    <button
+      type="button"
+      aria-label="Play reveal chime"
+      onClick={() => {
+        playChime();
+        setSwing((n) => n + 1);
+      }}
+      className="mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded align-middle text-chart-actual outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus"
+    >
+      <motion.span
+        key={swing}
+        initial={reduce ? false : { rotate: 0 }}
+        animate={reduce ? undefined : { rotate: [0, 14, -10, 6, -3, 0] }}
+        transition={{ duration: 0.9, ease: "easeOut" }}
+        style={{ originY: 0 }}
+        className="inline-flex"
+      >
+        <Bell className="h-4 w-4" strokeWidth={1.5} aria-hidden />
+      </motion.span>
+    </button>
+  );
+}
+
 function RevealResult({
+  runId,
   actual,
   implied,
   metric,
 }: {
+  runId: string;
   actual: number;
   implied?: Range;
   /** The sourced `ipo_price` metric (424B4) matching the backend's actual price, if any. */
@@ -133,11 +177,17 @@ function RevealResult({
     </span>
   );
   if (!implied) {
-    return <p className="text-[14px]/[20px] text-ink-secondary">Actual IPO price {price}</p>;
+    return (
+      <p className="text-[14px]/[20px] text-ink-secondary">
+        <RevealBell runId={runId} />
+        Actual IPO price {price}
+      </p>
+    );
   }
   const position = actual < implied.low ? "below" : actual > implied.high ? "above" : "inside";
   return (
     <p className="text-[14px]/[20px] text-ink-secondary">
+      <RevealBell runId={runId} />
       Actual IPO price {price} landed {position} the peer-implied range (
       <span className="tabular-nums">
         {formatMetric(implied.low, "USD_per_share")}–{formatMetric(implied.high, "USD_per_share")}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import type { Range } from "@shared/schemas";
 import { formatDate, formatMetric } from "@/lib/format";
 import { CalculatedValue } from "@/components/shared/calculated-value";
@@ -9,6 +10,8 @@ import type { FiledRange, PricePoint } from "./price-points";
 
 const UNIT = "USD_per_share";
 const TICK_STEP = 2;
+const ROW_STAGGER_MS = 60;
+const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 
 interface Props {
   implied?: Range;
@@ -53,21 +56,7 @@ export function FootballField({ implied, peerCount, filed, actual }: Props) {
           ))}
         </div>
 
-        {actual !== undefined && (
-          <div className="pointer-events-none absolute top-0 right-0 bottom-6 left-[220px] z-10">
-            <div
-              className="absolute top-0 bottom-0 -translate-x-1/2"
-              style={{ left: `${pct(actual)}%` }}
-            >
-              <span
-                className="absolute top-0 left-1/2 -translate-x-1/2 text-[12px]/[16px] font-medium whitespace-nowrap text-chart-actual tabular-nums"
-              >
-                Actual IPO {formatMetric(actual, UNIT)}
-              </span>
-              <div className="absolute top-5 bottom-0 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-chart-actual" />
-            </div>
-          </div>
-        )}
+        {actual !== undefined && <ActualLine at={pct(actual)} label={formatMetric(actual, UNIT)} />}
 
         <div className="relative space-y-6">
           {implied && (
@@ -76,7 +65,12 @@ export function FootballField({ implied, peerCount, filed, actual }: Props) {
               sub={`Estimate from ${peerCount} peer multiples`}
             >
               <Track>
-                <Bar from={pct(implied.low)} to={pct(implied.high)} hatched />
+                <Bar
+                  from={pct(implied.low)}
+                  to={pct(implied.high)}
+                  origin={((implied.median - implied.low) / (implied.high - implied.low)) * 100}
+                  hatched
+                />
                 <Tick at={pct(implied.median)} />
               </Track>
               <Labels>
@@ -99,7 +93,7 @@ export function FootballField({ implied, peerCount, filed, actual }: Props) {
             </Row>
           )}
 
-          {filed.map((range) => (
+          {filed.map((range, index) => (
             <Row
               key={range.filing.id}
               label={`${range.filing.form} filed range`}
@@ -111,7 +105,11 @@ export function FootballField({ implied, peerCount, filed, actual }: Props) {
             >
               <Track>
                 {range.low && range.high ? (
-                  <Bar from={pct(range.low.value)} to={pct(range.high.value)} />
+                  <Bar
+                    from={pct(range.low.value)}
+                    to={pct(range.high.value)}
+                    delay={(index + (implied ? 1 : 0)) * ROW_STAGGER_MS}
+                  />
                 ) : (
                   [range.low, range.high]
                     .filter((p): p is PricePoint => p !== undefined)
@@ -194,12 +192,31 @@ function Track({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Bar({ from, to, hatched = false }: { from: number; to: number; hatched?: boolean }) {
+// Grows outward on first render (`.bar-grow`): from the median for the implied
+// range, from the centre for filed ranges. `origin` is a position inside the
+// bar, for drawing only.
+function Bar({
+  from,
+  to,
+  hatched = false,
+  origin = 50,
+  delay = 0,
+}: {
+  from: number;
+  to: number;
+  hatched?: boolean;
+  origin?: number;
+  delay?: number;
+}) {
   const patternId = useId();
   const x = `${from}%`;
   const width = `${to - from}%`;
+  const grow = {
+    className: "bar-grow",
+    style: { transformOrigin: `${origin}% 50%`, animationDelay: `${delay}ms` },
+  };
   if (!hatched) {
-    return <rect x={x} y={2} width={width} height={20} rx={4} className="fill-chart-2" />;
+    return <rect x={x} y={2} width={width} height={20} rx={4} className="bar-grow fill-chart-2" style={grow.style} />;
   }
   return (
     <>
@@ -214,18 +231,46 @@ function Bar({ from, to, hatched = false }: { from: number; to: number; hatched?
           <line x1={0} y1={0} x2={0} y2={6} strokeWidth={2} className="stroke-chart-1" />
         </pattern>
       </defs>
-      <rect x={x} y={2} width={width} height={20} rx={4} className="fill-chart-1/20" />
-      <rect x={x} y={2} width={width} height={20} rx={4} fill={`url(#${patternId})`} />
-      <rect
-        x={x}
-        y={2}
-        width={width}
-        height={20}
-        rx={4}
-        className="fill-none stroke-chart-1"
-        strokeWidth={1}
-      />
+      <g {...grow}>
+        <rect x={x} y={2} width={width} height={20} rx={4} className="fill-chart-1/20" />
+        <rect x={x} y={2} width={width} height={20} rx={4} fill={`url(#${patternId})`} />
+        <rect
+          x={x}
+          y={2}
+          width={width}
+          height={20}
+          rx={4}
+          className="fill-none stroke-chart-1"
+          strokeWidth={1}
+        />
+      </g>
     </>
+  );
+}
+
+// The reveal: the actual IPO price label and dashed line drop in from above.
+function ActualLine({ at, label }: { at: number; label: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <div className="pointer-events-none absolute top-0 right-0 bottom-6 left-[220px] z-10">
+      <div className="absolute top-0 bottom-0 -translate-x-1/2" style={{ left: `${at}%` }}>
+        <motion.span
+          initial={reduce ? false : { y: -16, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+          className="absolute top-0 left-1/2 -translate-x-1/2 text-[12px]/[16px] font-medium whitespace-nowrap text-chart-actual tabular-nums"
+        >
+          Actual IPO {label}
+        </motion.span>
+        <motion.div
+          initial={reduce ? false : { scaleY: 0, opacity: 0 }}
+          animate={{ scaleY: 1, opacity: 1 }}
+          transition={{ duration: 0.7, delay: reduce ? 0 : 0.15, ease: EASE_OUT_EXPO }}
+          style={{ originY: 0 }}
+          className="absolute top-5 bottom-0 left-1/2 -ml-px border-l-2 border-dashed border-chart-actual"
+        />
+      </div>
+    </div>
   );
 }
 
