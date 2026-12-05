@@ -1,7 +1,7 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { getPassage, getRunBundle } from "@/lib/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { exportRun, getPassage, getRunBundle, resolveReviewItem } from "@/lib/api";
 
 export function runQueryKey(runId: string) {
   return ["run", runId] as const;
@@ -23,5 +23,21 @@ export function usePassage(passageId: string | undefined) {
     queryKey: passageQueryKey(passageId ?? ""),
     queryFn: () => getPassage(passageId as string),
     enabled: Boolean(passageId),
+  });
+}
+
+export function useResolveReviewItem(runId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: resolveReviewItem,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: runQueryKey(runId) }),
+  });
+}
+
+export function useExportRun(runId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => exportRun(runId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: runQueryKey(runId) }),
   });
 }

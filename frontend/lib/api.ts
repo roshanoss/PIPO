@@ -1,9 +1,14 @@
 // The only module that talks to the backend. With NEXT_PUBLIC_API_URL unset it
 // serves shared/fixtures/run_demo.json; switching to the API changes nothing else.
 import { z } from "zod";
-import type { Passage, RunBundle } from "@shared/schemas";
+import type { Passage, ReviewItem, RunBundle, Stage } from "@shared/schemas";
 import fixture from "@shared/fixtures/run_demo.json";
-import { PassageSchema, RunBundleSchema } from "@/lib/schemas";
+import {
+  PassageSchema,
+  ReviewItemSchema,
+  RunBundleSchema,
+  StageSchema,
+} from "@/lib/schemas";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -59,30 +64,59 @@ function fixtureRun(runId: string): RunBundle {
   return bundle;
 }
 
-async function request<T>(path: string, schema: z.ZodType<T>): Promise<T> {
+interface RequestOptions {
+  method?: "GET" | "POST";
+  body?: unknown;
+}
+
+// FastAPI puts error payloads under `detail`; prefer its message when present.
+function detailMessage(body: unknown): string | undefined {
+  if (typeof body !== "object" || body === null || !("detail" in body)) return;
+  const detail = (body as { detail: unknown }).detail;
+  if (typeof detail === "string") return detail;
+  if (typeof detail === "object" && detail !== null && "message" in detail) {
+    const message = (detail as { message: unknown }).message;
+    if (typeof message === "string") return message;
+  }
+}
+
+async function request<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  { method = "GET", body }: RequestOptions = {},
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, {
-      headers: { Accept: "application/json" },
+      method,
+      headers: {
+        Accept: "application/json",
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
     throw new ApiError("network", "Could not reach the server");
   }
 
-  const body: unknown = await response.json().catch(() => undefined);
+  const payload: unknown = await response.json().catch(() => undefined);
 
   if (!response.ok) {
     const status = response.status;
+    const message = detailMessage(payload);
     if (status === 404) {
-      throw new ApiError("not_found", "Not found", { status, body });
+      throw new ApiError("not_found", message ?? "Not found", { status, body: payload });
     }
     if (status === 409) {
-      throw new ApiError("conflict", "Request blocked", { status, body });
+      throw new ApiError("conflict", message ?? "Request blocked", { status, body: payload });
     }
-    throw new ApiError("network", `Server error (${status})`, { status, body });
+    throw new ApiError("network", message ?? `Server error (${status})`, {
+      status,
+      body: payload,
+    });
   }
 
-  return parse(schema, body);
+  return parse(schema, payload);
 }
 
 export async function getRunBundle(runId: string): Promise<RunBundle> {
@@ -97,4 +131,73 @@ export async function getPassage(passageId: string): Promise<Passage> {
     return passage;
   }
   return request(`/passages/${encodeURIComponent(passageId)}`, PassageSchema);
+}
+
+// ---- Mutations -------------------------------------------------------------
+// Fixture mode mirrors backend/core/app.py in memory (reset on reload), with
+// immutable updates so the query cache sees new objects.
+
+const ANALYST = "analyst";
+
+function updateFixture(update: (bundle: RunBundle) => RunBundle): void {
+  fixtureBundle = update(loadFixture());
+}
+
+function refreshFixtureStage(bundle: RunBundle): RunBundle {
+  const frozen: Stage[] = ["created", "ingesting", "exported"];
+  if (frozen.includes(bundle.run.stage)) return bundle;
+  if (bundle.reviewItems.some((item) => item.status === "open")) return bundle;
+  return { ...bundle, run: { ...bundle.run, stage: "export_ready" } };
+}
+
+function blockedMessage(openCount: number): string {
+  return `Export blocked: ${openCount} review ${openCount === 1 ? "item" : "items"} still open.`;
+}
+
+export async function resolveReviewItem(itemId: string): Promise<ReviewItem> {
+  if (!isFixtureMode) {
+    return request(`/queue/${encodeURIComponent(itemId)}/resolve`, ReviewItemSchema, {
+      method: "POST",
+      body: { resolvedBy: ANALYST },
+    });
+  }
+  const current = loadFixture().reviewItems.find((item) => item.id === itemId);
+  if (!current) throw new ApiError("not_found", "Review item not found");
+  if (current.status === "resolved") return current;
+
+  const resolved: ReviewItem = {
+    ...current,
+    status: "resolved",
+    resolvedBy: ANALYST,
+    resolvedAt: new Date().toISOString(),
+  };
+  updateFixture((bundle) =>
+    refreshFixtureStage({
+      ...bundle,
+      reviewItems: bundle.reviewItems.map((item) => (item.id === itemId ? resolved : item)),
+    }),
+  );
+  return resolved;
+}
+
+const ExportResultSchema = z.object({ ok: z.boolean(), stage: StageSchema });
+export type ExportResult = z.infer<typeof ExportResultSchema>;
+
+export async function exportRun(runId: string): Promise<ExportResult> {
+  if (!isFixtureMode) {
+    return request(`/runs/${encodeURIComponent(runId)}/export`, ExportResultSchema, {
+      method: "POST",
+    });
+  }
+  const bundle = fixtureRun(runId);
+  const openCount = bundle.reviewItems.filter((item) => item.status === "open").length;
+  if (openCount > 0) {
+    const message = blockedMessage(openCount);
+    throw new ApiError("conflict", message, {
+      status: 409,
+      body: { detail: { openCount, message } },
+    });
+  }
+  updateFixture((b) => ({ ...b, run: { ...b.run, stage: "exported" } }));
+  return { ok: true, stage: "exported" };
 }

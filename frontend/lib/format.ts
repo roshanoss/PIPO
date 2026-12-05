@@ -76,3 +76,9 @@ export function formatDate(isoDate: string): string {
 export function formatPeriod(period: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(period) ? formatDate(period) : period;
 }
+
+// "shares_outstanding_post_ipo" → "Shares outstanding post ipo"
+export function formatMetricName(name: string): string {
+  const words = name.replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

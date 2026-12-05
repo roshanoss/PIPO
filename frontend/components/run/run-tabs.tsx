@@ -28,7 +28,11 @@ export function parseRunTab(value: string | null): RunTabId {
     : defaultRunTab;
 }
 
-export function RunTabs() {
+interface Props {
+  openCount: number;
+}
+
+export function RunTabs({ openCount }: Props) {
   const pathname = usePathname();
   const active = parseRunTab(useSearchParams().get("tab"));
 
@@ -55,6 +59,14 @@ export function RunTabs() {
                   aria-hidden
                 />
                 {label}
+                {id === "review" && openCount > 0 && (
+                  <span
+                    className="rounded-full bg-warning-bg px-1.5 text-[12px]/[18px] font-medium tabular-nums text-warning"
+                    aria-label={`${openCount} open`}
+                  >
+                    {openCount}
+                  </span>
+                )}
               </Link>
             </li>
           );

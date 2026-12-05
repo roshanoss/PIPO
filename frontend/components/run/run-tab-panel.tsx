@@ -1,6 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { ReviewPanel } from "./review/review-panel";
 import { ValuationPanel } from "./valuation/valuation-panel";
 import { parseRunTab, runTabs } from "./run-tabs";
 
@@ -8,7 +9,6 @@ const upcomingUnit: Record<string, string> = {
   progress: "Progress feed arrives in unit 09.",
   peers: "Peer review arrives in unit 08.",
   changes: "S-1 vs S-1/A changes arrive in unit 07.",
-  review: "Review queue and export gate arrive in unit 05.",
 };
 
 interface Props {
@@ -19,6 +19,7 @@ export function RunTabPanel({ runId }: Props) {
   const tab = parseRunTab(useSearchParams().get("tab"));
 
   if (tab === "valuation") return <ValuationPanel runId={runId} />;
+  if (tab === "review") return <ReviewPanel runId={runId} />;
 
   const label = runTabs.find((t) => t.id === tab)?.label ?? "";
   return (

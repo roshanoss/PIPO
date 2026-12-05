@@ -20,7 +20,9 @@ export function RunBody({ runId }: Props) {
 
   return (
     <SourceDrawerProvider runId={runId}>
-      <RunTabs />
+      <RunTabs
+        openCount={data.reviewItems.filter((item) => item.status === "open").length}
+      />
       <RunPanelArea>
         <RunTabPanel runId={runId} />
       </RunPanelArea>
