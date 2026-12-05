@@ -32,7 +32,7 @@ Deployed API URL: not yet. Railway config is on main (`railway.toml`); `.env.exa
 
 No `GET /runs/:id` bundle endpoint exists; `lib/api.ts` `getRunBundle` must compose the bundle from the per-resource routes in unit 10 (or ask Hide for one). Response shapes of the stubs are not yet checked against `shared/schemas.ts`.
 
-Last pull: 2026-12-05, origin/main `0e2cee1` (plus Roshan's share-count fixes, PRs #6 and #7). Earlier: origin/main `e25729e`. Roshan's modules landed (PR #5): `backend/ingest` (EDGAR resolution, filing cache, passages, verify gates), `backend/peers` (as-of-valid 424B4 comparables), `backend/valuation` (verified peer-multiple engine, sandboxed math). `backend/core` does not import them yet, so the API still serves the fixture; endpoints stay `stub` until core wires them (`USE_FIXTURES=0` path). No `shared/` or route changes.
+Last pull: 2026-12-05, origin/main `24dafef` (Roshan's valuation fixes, PRs #6–#8; no contract change). Earlier: origin/main `e25729e`. Roshan's modules landed (PR #5): `backend/ingest` (EDGAR resolution, filing cache, passages, verify gates), `backend/peers` (as-of-valid 424B4 comparables), `backend/valuation` (verified peer-multiple engine, sandboxed math). `backend/core` does not import them yet, so the API still serves the fixture; endpoints stay `stub` until core wires them (`USE_FIXTURES=0` path). No `shared/` or route changes.
 
 ## Contract Change Log
 
