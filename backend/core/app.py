@@ -5,10 +5,8 @@ from __future__ import annotations
 import json
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Literal
 
-from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
@@ -16,11 +14,13 @@ from pydantic import BaseModel, ConfigDict
 
 from shared.schemas import Peer, ReviewItem, Run, RunMode
 
+from backend.core.archil_client import connect as archil_connect
 from backend.core.db import get_store
+from backend.core.envfile import load_local_env
 from backend.core.memory import remember_rejection
 from backend.core.orchestrator import orchestrate
 
-load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+load_local_env()
 
 
 class CreateRun(BaseModel):
@@ -102,6 +102,20 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.get("/")
+    def root() -> dict:
+        return {
+            "ok": True,
+            "health": "/health",
+            "archil": "/archil",
+            "createRun": "POST /runs",
+            "export": "POST /runs/{id}/export",
+        }
+
+    @app.get("/archil")
+    def archil() -> dict:
+        return archil_connect()
 
     @app.get("/health")
     def health() -> dict:

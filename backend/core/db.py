@@ -6,8 +6,10 @@ API and tests run before a database is reachable.
 
 from __future__ import annotations
 
-import os
+import logging
 from typing import Any, Optional
+
+log = logging.getLogger(__name__)
 
 _COLLECTIONS = (
     "runs",
@@ -41,8 +43,12 @@ class Store:
 
     @classmethod
     def from_env(cls) -> "Store":
-        uri = os.environ.get("MONGODB_URI", "").strip()
-        if not uri:
+        from backend.core.envfile import env_value
+
+        uri = env_value("MONGODB_URI")
+        if not uri.startswith(("mongodb://", "mongodb+srv://")):
+            if uri:
+                log.warning("MONGODB_URI is not a mongodb:// or mongodb+srv:// URL; using in-memory store")
             return cls()
         from pymongo import MongoClient
 

@@ -45,7 +45,7 @@ All components must use these tokens — no hardcoded hex values, no Tailwind pa
 | Chart: actual IPO price line | `--chart-actual` | `#F5D76E` |
 | Chart gridline | `--chart-grid` | `#20262F` |
 
-Tailwind utility names (defined in `app/globals.css` via `@theme inline`): `page`, `surface`, `elevated`, `subtle`, `hover`, `selected`, `ink`, `ink-secondary`, `ink-muted`, `ink-faint`, `brand`, `on-brand`, `line`, `line-subtle`, `focus`, `success`/`success-bg`, `warning`/`warning-bg`, `error`/`error-bg`, `info-bg`, `positive`, `negative`, `chart-1`…`chart-3`, `chart-actual`, `chart-grid`. Glow is a shadow token: `shadow-glow` = `0 0 24px var(--accent-glow)`.
+Tailwind utility names (defined in `app/globals.css` via `@theme inline`): `page`, `surface`, `elevated`, `subtle`, `hover`, `selected`, `ink`, `ink-secondary`, `ink-muted`, `ink-faint`, `brand`, `on-brand`, `line`, `line-subtle`, `focus`, `success`/`success-bg`, `warning`/`warning-bg`, `error`/`error-bg`, `info-bg`, `positive`, `negative`, `chart-1`…`chart-3`, `chart-actual`, `chart-grid`. Glow is a shadow token: `shadow-glow` = `0 0 24px var(--accent-glow)`. Surface elevation is `shadow-container` = faint top highlight `inset 0 1px 0 rgba(255,255,255,0.04)` plus a deep soft drop (`0 1px 2px rgba(0,0,0,0.4), 0 24px 48px -16px rgba(0,0,0,0.55)`).
 
 Domain rules:
 
@@ -55,7 +55,8 @@ Domain rules:
 - Changed between versions: old value struck through in `ink-faint`, new value in `ink`, "Changed" badge.
 - Source highlight in the drawer: `info-bg` background with a 2px `brand` left bar.
 - Estimated ranges (peer-implied valuation) use a diagonal hatch over `chart-1`; filed ranges are solid `chart-2`; the actual IPO price is a dashed `chart-actual` line.
-- Status is never shown by color alone; always add a text label or icon.
+- Status is never shown by color alone; always add a text label or icon (`StatusBadge`: icon + label; needs review / rejected also get their `-bg` tint).
+- `ink-faint` is for disabled text and chart axis labels only; it fails AA as readable text on `surface`. Secondary readable text uses `ink-muted` or lighter.
 
 ## Typography
 
@@ -96,8 +97,8 @@ Motion rules:
 
 ## Layout Patterns
 
-- App shell: full viewport on `page`; content in a centered `surface` area with 24–32px padding; min width 1280px (laptop screen share).
-- Header: serif page title left; run stage pill and company chip right.
+- App shell: full viewport on `page`; a 56px app bar (serif "PIPO" wordmark + "IPO valuation agent" left, data-source indicator right), then the `surface` area with 32px side/bottom padding; min width 1280px (laptop screen share). Hide the Next.js dev badge (`devIndicators: false`).
+- Run header: run id in mono caption, serif company title, a meta row (CIK, As of, Filings) left; mode pill (outline, icon) and stage pill (`bg-subtle`, pulsing `brand` dot) right.
 - Screens (team plan): Setup · Progress feed · Peer review · Valuation (hero) · Changes · Review queue · Reveal. After Setup, the last five are underline tabs synced to the URL; Reveal is a moment on the Valuation screen, not its own page.
 - Source drawer: right side, 480px, `elevated`, `rounded-2xl`, always reachable from any number on any screen.
 - Peer review: grid of peer cards (3 per row), each with reason, citations and Approve / Reject.
@@ -107,4 +108,4 @@ Motion rules:
 
 ## Icons
 
-Lucide React. Outline icons, 1.5px stroke. `h-4 w-4` in tables, `h-5 w-5` in buttons and tabs. Bell icon reserved for the reveal.
+Lucide React. Outline icons, 1.5px stroke. `h-4 w-4` in tables and tabs, `h-5 w-5` in buttons. Bell icon reserved for the reveal.

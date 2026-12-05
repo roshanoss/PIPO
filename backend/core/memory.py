@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import os
 import re
 import uuid
 from datetime import datetime, timezone
@@ -35,13 +34,17 @@ def matching_memory(company: str, memories: list[dict]) -> dict | None:
 
 
 def _configured() -> bool:
-    return bool(os.environ.get("COGNEE_API_KEY", "").strip())
+    from backend.core.envfile import env_value
+
+    return bool(env_value("COGNEE_API_KEY"))
 
 
 async def _cognee_remember(text: str) -> None:
     import cognee
 
-    if os.environ.get("COGNEE_SERVICE_URL", "").strip():
+    from backend.core.envfile import env_value
+
+    if env_value("COGNEE_SERVICE_URL"):
         await cognee.serve()
     if hasattr(cognee, "remember"):
         await cognee.remember(text)
@@ -53,7 +56,9 @@ async def _cognee_remember(text: str) -> None:
 async def _cognee_recall(company: str) -> str:
     import cognee
 
-    if os.environ.get("COGNEE_SERVICE_URL", "").strip():
+    from backend.core.envfile import env_value
+
+    if env_value("COGNEE_SERVICE_URL"):
         await cognee.serve()
     query = f"Why was IPO peer {company} rejected?"
     if hasattr(cognee, "recall"):

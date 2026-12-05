@@ -1,6 +1,7 @@
 import os
 
 os.environ["USE_FIXTURES"] = "1"
+os.environ["ARCHIL_API_KEY"] = ""
 os.environ.pop("COGNEE_API_KEY", None)
 os.environ.pop("MONGODB_URI", None)
 
@@ -14,6 +15,7 @@ client = TestClient(app)
 
 
 def setup_function():
+    os.environ["ARCHIL_API_KEY"] = ""
     set_store(Store())
 
 

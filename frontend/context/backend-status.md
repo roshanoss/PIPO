@@ -17,24 +17,29 @@ Status: `fixture` (use `run_demo.json`) → `stub` (API exists, returns fixture 
 
 | Endpoint | Status | Notes |
 | --- | --- | --- |
-| `POST /runs` | fixture | |
-| `GET /runs/:id/events` | fixture | |
-| `GET /runs/:id/peers` | fixture | |
-| `POST /peers/:id/decision` | fixture | |
-| `GET /runs/:id/valuation` | fixture | |
-| `GET /runs/:id/diff` | fixture | |
-| `GET /runs/:id/queue` | fixture | |
-| `POST /queue/:id/resolve` | fixture | |
-| `POST /runs/:id/export` | fixture | |
-| `GET /passages/:id` | fixture | |
+| `POST /runs` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `GET /runs/:id/events` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `GET /runs/:id/peers` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `POST /peers/:id/decision` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `GET /runs/:id/valuation` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `GET /runs/:id/diff` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `GET /runs/:id/queue` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `POST /queue/:id/resolve` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `POST /runs/:id/export` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `GET /passages/:id` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
 
-Deployed API URL: not yet (set `NEXT_PUBLIC_API_URL` when Hide shares it).
+Deployed API URL: not yet. Railway config is on main (`railway.toml`); `.env.example` says to set `NEXT_PUBLIC_API_URL` in Vercel to the Railway URL once deployed.
+
+No `GET /runs/:id` bundle endpoint exists; `lib/api.ts` `getRunBundle` must compose the bundle from the per-resource routes in unit 10 (or ask Hide for one). Response shapes of the stubs are not yet checked against `shared/schemas.ts`.
+
+Last pull: 2026-12-05, origin/main `9820c6c`. Also new on main: root `AGENTS.md` (team rules: small commits straight to main, pull before push).
 
 ## Contract Change Log
 
 | Time | Change in `shared/` | Frontend impact | Done |
 | --- | --- | --- | --- |
 | 12:22 | Initial `schemas.ts` + `run_demo.json` (commit `9bb942e`) | Baseline | yes |
+| ~13:30 | Fixture: revenue tie-out diff item split into two versions with their own quotes (commit `9820c6c`) | None for units 01–02 (values only, same shape); unit 07 renders multi-version tie-outs | yes |
 
 ## How to Check (read-only)
 
