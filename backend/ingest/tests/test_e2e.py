@@ -72,6 +72,19 @@ def test_table_debt_fallback_reads_a_verified_row():
     assert metric.unit == "USD_thousands"
 
 
+def test_table_debt_fallback_handles_a_shifted_value_line():
+    passage = SimpleNamespace(
+        id="p1",
+        filingId="f1",
+        charStart=0,
+        text="406,636 406,636 Total debt ..................\n\n— 330,526 — Total liabilities\n",
+    )
+    metric = e2e._table_debt_metric([passage], "Target", "2025-03-31")
+    assert metric is not None
+    assert metric.value == 330526
+    assert "406,636" not in metric.source.quote
+
+
 def test_table_debt_fallback_does_not_borrow_the_next_row():
     passage = SimpleNamespace(
         id="p1",
