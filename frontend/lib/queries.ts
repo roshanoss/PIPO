@@ -1,7 +1,14 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { exportRun, getPassage, getRunBundle, resolveReviewItem } from "@/lib/api";
+import type { PeerDecision } from "@shared/schemas";
+import {
+  decidePeer,
+  exportRun,
+  getPassage,
+  getRunBundle,
+  resolveReviewItem,
+} from "@/lib/api";
 
 export function runQueryKey(runId: string) {
   return ["run", runId] as const;
@@ -38,6 +45,21 @@ export function useExportRun(runId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => exportRun(runId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: runQueryKey(runId) }),
+  });
+}
+
+export interface PeerDecisionInput {
+  peerId: string;
+  decision: Exclude<PeerDecision, "proposed">;
+  reason?: string;
+}
+
+export function useDecidePeer(runId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ peerId, decision, reason }: PeerDecisionInput) =>
+      decidePeer(peerId, decision, reason),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: runQueryKey(runId) }),
   });
 }

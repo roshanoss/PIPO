@@ -1,10 +1,18 @@
 // The only module that talks to the backend. With NEXT_PUBLIC_API_URL unset it
 // serves shared/fixtures/run_demo.json; switching to the API changes nothing else.
 import { z } from "zod";
-import type { Passage, ReviewItem, RunBundle, Stage } from "@shared/schemas";
+import type {
+  Passage,
+  Peer,
+  PeerDecision,
+  ReviewItem,
+  RunBundle,
+  Stage,
+} from "@shared/schemas";
 import fixture from "@shared/fixtures/run_demo.json";
 import {
   PassageSchema,
+  PeerSchema,
   ReviewItemSchema,
   RunBundleSchema,
   StageSchema,
@@ -200,4 +208,34 @@ export async function exportRun(runId: string): Promise<ExportResult> {
   }
   updateFixture((b) => ({ ...b, run: { ...b.run, stage: "exported" } }));
   return { ok: true, stage: "exported" };
+}
+
+export async function decidePeer(
+  peerId: string,
+  decision: Exclude<PeerDecision, "proposed">,
+  reason = "",
+): Promise<Peer> {
+  if (!isFixtureMode) {
+    return request(`/peers/${encodeURIComponent(peerId)}/decision`, PeerSchema, {
+      method: "POST",
+      body: { decision, reason, resolvedBy: ANALYST },
+    });
+  }
+  const current = loadFixture().peers.find((p) => p.id === peerId);
+  if (!current) throw new ApiError("not_found", "Peer not found");
+
+  const updated: Peer = { ...current, decision };
+  const resolvedAt = new Date().toISOString();
+  updateFixture((bundle) =>
+    refreshFixtureStage({
+      ...bundle,
+      peers: bundle.peers.map((p) => (p.id === peerId ? updated : p)),
+      reviewItems: bundle.reviewItems.map((item) =>
+        item.refId === peerId && item.status === "open"
+          ? { ...item, status: "resolved", resolvedBy: ANALYST, resolvedAt }
+          : item,
+      ),
+    }),
+  );
+  return updated;
 }

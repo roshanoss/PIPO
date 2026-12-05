@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01–05 done. Next: unit 08 (Peer review).
+- Build: units 01–05 and 08 done. Next: unit 07 (Changes).
 
 ## Current Goal
 
@@ -16,6 +16,7 @@ Update this file after every meaningful implementation change.
 - Unit 02: Data layer (`context/specs/02-data-layer.md`), started 2026-12-05. Implemented: `lib/schemas.ts` (Zod mirrors with compile-time contract checks), `lib/api.ts` (fixture mode + typed `ApiError`), `lib/format.ts`, `lib/queries.ts`, TanStack Query provider, `/runs/[runId]` header with a temporary debug metric list. Build, tsc and lint pass; `/runs/run_demo` and `/runs/nope` checked in the browser.
 - Shell polish (2026-12-05, Joey asked, impeccable polish): app bar, dark `shadow-container`, run header with meta row and mode/stage pills, URL-synced underline tabs (`?tab=`, default `valuation`; other tabs show a placeholder naming their unit), metrics table with source filing and `StatusBadge`, dev badge hidden. Added `frontend/PRODUCT.md` (impeccable context, derived from the context files). `ui-context.md` updated to match.
 - Unit 03: Source drawer & ValueCell (`context/specs/03-source-drawer.md`), 2026-12-05. `ValueCell` (verified / needs-review / open states) opens a non-modal 480px drawer (framer-motion slide, reduced-motion aware) that fetches the passage via `usePassage`, shows filing form, date, section and "View on SEC", and fades in the highlighted quote (or warns if the quote is not verbatim). The panel area pads right while the drawer is open so every number stays clickable. Metrics table values are ValueCells. Checked in the browser: open, swap, Escape, focus return.
+- Unit 08: Peer review (`context/specs/08-peer-review.md`), 2026-12-05. Peers tab: 3-column cards (proposed first) with decision badge, reason, calculated EV/Revenue, 424B4 citation links, Approve / Reject with optional inline reason. `lib/api.ts` `decidePeer` → `POST /peers/:id/decision`; fixture mode sets the decision and resolves the peer's open review item, like the backend. Checked in the browser: approve and reject both drop the Review badge.
 - Unit 05: Review queue & export gate (`context/specs/05-review-queue.md`), 2026-12-05. Review tab with open-count badge, item cards (reason, subject as ValueCells incl. conflicting diff versions, Mark resolved), resolved list, sticky export bar that shows the 409 message while items are open and exports at zero. `lib/api.ts` gained `resolveReviewItem` / `exportRun` (POST, FastAPI `detail` messages); fixture mode mirrors the backend in memory (resolve, `export_ready` stage refresh, 409, `exported`), reset on reload. Full flow checked in the browser.
 - Unit 04: Valuation, static (`context/specs/04-valuation.md`), 2026-12-05. SVG football field: hatched peer-implied range with median tick, filed range per filing (selected from `price_range_*` metrics and diff versions, never computed), shared $2 axis; peer multiples table with inputs as ValueCells and multiples as `CalculatedValue` (dotted, not clickable). Replaced the temporary metrics table. Checked in the browser with the drawer open.
 - Six context files drafted from the official templates (2026-12-04).
@@ -29,15 +30,14 @@ Update this file after every meaningful implementation change.
 
 Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
 
-1. Unit 08 Peer review: cards with reason, citations, Approve / Reject.
-2. Unit 07 Changes: S-1 vs S-1/A diff table, tie-out rows.
-3. Unit 09 Setup & progress: start form with example chips; stage list.
-4. Unit 06 Reveal (minimal): queue at zero unlocks export and shows the actual IPO price line.
-5. Unit 10 API wiring, then unit 11 polish.
+1. Unit 07 Changes: S-1 vs S-1/A diff table, tie-out rows.
+2. Unit 09 Setup & progress: start form with example chips; stage list.
+3. Unit 06 Reveal (minimal): queue at zero unlocks export and shows the actual IPO price line.
+4. Unit 10 API wiring, then unit 11 polish.
 
 ## Open Questions
 
-- Resolving a peer item from the queue (backend allows it) leaves the peer `proposed`. Unit 08 makes peer decisions resolve their item, matching `POST /peers/:id/decision`.
+- Resolving a peer item directly from the queue (backend allows it) still leaves the peer `proposed`; the queue card links to Peers for the real decision. Fine for the demo; revisit if judges try it.
 - Extraction gap (Koushik): the S-1/A (Nov 10) passage says "between $26.00 and $28.00 per share", but the fixture only has the $26.00 low (diff item). The football field shows "high not in extracted data" rather than inventing $28.00.
 - `valuation.actualIpoPrice` has no `Source`, so the reveal line cannot open a passage. Ask Koushik for a sourced metric (e.g. the 424B4 price) before unit 06.
 - API mode: `getRunBundle` calls `GET /runs/:id`, which is not in the endpoint map (the backend exposes per-resource routes). Unit 10 must either compose the bundle from those routes or ask Hide for a bundle endpoint.
