@@ -7,10 +7,10 @@ import type { RunMode } from "@shared/schemas";
 import { ApiError, type CreateRunInput, isFixtureMode } from "@/lib/api";
 import { useCreateRun } from "@/lib/queries";
 
-// Pre-warmed examples. Only the demo company exists today; the team still
-// has to name the other two (see progress-tracker open questions).
+// Pre-warmed fixture examples for the recorded demo.
 const examples: (CreateRunInput & { label: string })[] = [
   { label: "Northwind Ledger, Inc.", company: "Northwind Ledger, Inc.", asOf: "2026-11-20", mode: "backtest" },
+  { label: "Figma, Inc.", company: "Figma, Inc.", asOf: "2025-07-01", mode: "backtest" },
 ];
 
 const modeHints: Record<RunMode, string> = {
@@ -123,7 +123,7 @@ export function SetupForm() {
       {isFixtureMode && (
         <p className="flex items-center gap-2 text-[12px]/[16px] text-ink-muted">
           <Database className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
-          Demo data: every run opens the Northwind Ledger demo until the API is connected.
+          Demo data: choose Figma or Northwind to open a prepared run.
         </p>
       )}
     </div>

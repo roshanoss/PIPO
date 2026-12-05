@@ -35,7 +35,7 @@ Routes in `backend/core/app.py` (checked at `e3ce7f8`): `POST /runs` (starts `or
 
 Gaps for unit 10: the full `RunBundle` endpoint is now shipped. A deployed Railway URL is still required before the frontend can set `NEXT_PUBLIC_API_URL`, add and validate the SSE client, and test the live flow end to end.
 
-Last pull: 2026-12-05, origin/main `e3ce7f8`: Hide added `GET /runs/{id}` returning the full `RunBundle` and labels failed live runs; backend only, no `shared/` changes. Still no deployed API URL. Earlier: `351bf10` (Gemini extraction rate-limit retries), `f4d602b` (skip local Cognee so peer recall cannot hang), `0e41dc0` (Roshan's PRs #10–#12), `65f653c` (sourced actual IPO price; PR #9), `24dafef` (PRs #6–#8), `e25729e`. Roshan's modules (PR #5): `backend/ingest`, `backend/peers`, `backend/valuation`. Correction: `backend/core/orchestrator.py` already loads them (and `backend/agents` extract/diff) via `importlib` when `USE_FIXTURES=0`; with the default `USE_FIXTURES=1` the API serves the fixture through the real routes.
+Last pull: 2026-12-05, origin/main `a275401`: `run_fig.json` added under `shared/fixtures`; `8149793` added a backend ingest RunBundle handoff. No API route or schema changes. Frontend fixture mode now includes Figma separately; deployed API verification remains pending. Earlier: `e3ce7f8` added `GET /runs/{id}`; `351bf10` added Gemini rate-limit retries; `f4d602b` skipped local Cognee hangs. With default `USE_FIXTURES=1`, the backend serves fixture data through its routes.
 
 ## Contract Change Log
 
@@ -44,6 +44,7 @@ Last pull: 2026-12-05, origin/main `e3ce7f8`: Hide added `GET /runs/{id}` return
 | 12:22 | Initial `schemas.ts` + `run_demo.json` (commit `9bb942e`) | Baseline | yes |
 | ~13:30 | Fixture: revenue tie-out diff item split into two versions with their own quotes (commit `9820c6c`) | None for units 01–02 (values only, same shape); unit 07 renders multi-version tie-outs | yes |
 | ~15:00 | Fixture: S-1/A No. 2 `price_range_high` $28.00 metric added (commit `0e2cee1`) | Football field now draws the full S-1/A range; no code change | yes |
+| ~16:00 | Figma prepared RunBundle `run_fig.json` (commit `a275401`) | Add independent fixture-mode example and cache | yes |
 
 ## How to Check (read-only)
 

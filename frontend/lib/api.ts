@@ -11,7 +11,8 @@ import type {
   RunMode,
   Stage,
 } from "@shared/schemas";
-import fixture from "@shared/fixtures/run_demo.json";
+import demoFixture from "@shared/fixtures/run_demo.json";
+import figFixture from "@shared/fixtures/run_fig.json";
 import {
   PassageSchema,
   PeerSchema,
@@ -60,19 +61,26 @@ function parse<T>(schema: z.ZodType<T>, data: unknown): T {
   return result.data;
 }
 
-let fixtureBundle: RunBundle | undefined;
-
-function loadFixture(): RunBundle {
-  fixtureBundle ??= parse(RunBundleSchema, fixture);
-  return fixtureBundle;
-}
+const fixtures: Record<string, unknown> = { run_demo: demoFixture, run_fig: figFixture };
+const fixtureBundles = new Map<string, RunBundle>();
 
 function fixtureRun(runId: string): RunBundle {
-  const bundle = loadFixture();
-  if (runId !== bundle.run.id) {
-    throw new ApiError("not_found", "Run not found");
+  const raw = fixtures[runId];
+  if (!raw) throw new ApiError("not_found", "Run not found");
+  let bundle = fixtureBundles.get(runId);
+  if (!bundle) {
+    bundle = parse(RunBundleSchema, raw);
+    if (bundle.run.id !== runId) throw new ApiError("invalid_response", "Fixture run ID mismatch");
+    fixtureBundles.set(runId, bundle);
   }
   return bundle;
+}
+
+function fixtureContaining(find: (bundle: RunBundle) => boolean): RunBundle | undefined {
+  for (const runId of Object.keys(fixtures)) {
+    const bundle = fixtureRun(runId);
+    if (find(bundle)) return bundle;
+  }
 }
 
 interface RequestOptions {
@@ -172,7 +180,8 @@ export function subscribeRun(runId: string, receive: (message: string) => void, 
 
 export async function getPassage(passageId: string): Promise<Passage> {
   if (isFixtureMode) {
-    const passage = loadFixture().passages.find((p) => p.id === passageId);
+    const passage = fixtureContaining((bundle) => bundle.passages.some((p) => p.id === passageId))
+      ?.passages.find((p) => p.id === passageId);
     if (!passage) throw new ApiError("not_found", "Passage not found");
     return passage;
   }
@@ -185,8 +194,8 @@ export async function getPassage(passageId: string): Promise<Passage> {
 
 const ANALYST = "analyst";
 
-function updateFixture(update: (bundle: RunBundle) => RunBundle): void {
-  fixtureBundle = update(loadFixture());
+function updateFixture(runId: string, update: (bundle: RunBundle) => RunBundle): void {
+  fixtureBundles.set(runId, update(fixtureRun(runId)));
 }
 
 function refreshFixtureStage(bundle: RunBundle): RunBundle {
@@ -207,8 +216,9 @@ export async function resolveReviewItem(itemId: string): Promise<ReviewItem> {
       body: { resolvedBy: ANALYST },
     });
   }
-  const current = loadFixture().reviewItems.find((item) => item.id === itemId);
-  if (!current) throw new ApiError("not_found", "Review item not found");
+  const owner = fixtureContaining((bundle) => bundle.reviewItems.some((item) => item.id === itemId));
+  const current = owner?.reviewItems.find((item) => item.id === itemId);
+  if (!owner || !current) throw new ApiError("not_found", "Review item not found");
   if (current.status === "resolved") return current;
 
   const resolved: ReviewItem = {
@@ -217,7 +227,7 @@ export async function resolveReviewItem(itemId: string): Promise<ReviewItem> {
     resolvedBy: ANALYST,
     resolvedAt: new Date().toISOString(),
   };
-  updateFixture((bundle) =>
+  updateFixture(owner.run.id, (bundle) =>
     refreshFixtureStage({
       ...bundle,
       reviewItems: bundle.reviewItems.map((item) => (item.id === itemId ? resolved : item)),
@@ -244,7 +254,7 @@ export async function exportRun(runId: string): Promise<ExportResult> {
       body: { detail: { openCount, message } },
     });
   }
-  updateFixture((b) => ({ ...b, run: { ...b.run, stage: "exported" } }));
+  updateFixture(runId, (b) => ({ ...b, run: { ...b.run, stage: "exported" } }));
   return { ok: true, stage: "exported" };
 }
 
@@ -259,12 +269,13 @@ export async function decidePeer(
       body: { decision, reason, resolvedBy: ANALYST },
     });
   }
-  const current = loadFixture().peers.find((p) => p.id === peerId);
-  if (!current) throw new ApiError("not_found", "Peer not found");
+  const owner = fixtureContaining((bundle) => bundle.peers.some((p) => p.id === peerId));
+  const current = owner?.peers.find((p) => p.id === peerId);
+  if (!owner || !current) throw new ApiError("not_found", "Peer not found");
 
   const updated: Peer = { ...current, decision };
   const resolvedAt = new Date().toISOString();
-  updateFixture((bundle) =>
+  updateFixture(owner.run.id, (bundle) =>
     refreshFixtureStage({
       ...bundle,
       peers: bundle.peers.map((p) => (p.id === peerId ? updated : p)),
@@ -288,6 +299,5 @@ export async function createRun(input: CreateRunInput): Promise<Run> {
   if (!isFixtureMode) {
     return request("/runs", RunSchema, { method: "POST", body: input });
   }
-  // Fixture mode has one run; every start opens it.
-  return loadFixture().run;
+  return fixtureRun(input.company.toLowerCase().includes("fig") ? "run_fig" : "run_demo").run;
 }

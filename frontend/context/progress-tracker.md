@@ -12,6 +12,8 @@ Update this file after every meaningful implementation change.
 
 ## Completed
 
+- Unit 16: Figma prepared run added in fixture mode, with per-run cache and a start-page example. Figma's review gate stays locked with its open items. API mode remains separate.
+
 - Unit 15: Valuation now shows only the 3D chart. A price evidence row directly below it keeps filed endpoints clickable and peer estimates marked as calculated. The scene has no unsourced numeric labels.
 
 - Unit 14: presentation polish across Progress, Peers, Valuation and Changes, with stronger headings, compact progress stages, distinct peer decisions and a calmer valuation frame. Both 3D scenes use a dark presentation surface with readable labels. Production build and browser layout checked at 1280×800.
@@ -52,7 +54,7 @@ Flow-first order (team decision 2026-12-05): make every screen work end to end w
 
 ## Open Questions
 
-- Which two other pre-warmed companies go on the start page chips? Only Northwind (fixture) exists today.
+- A third pre-warmed company remains undecided. Northwind and Figma are available in fixture mode.
 - Run events (`GET /runs/:id/events`, SSE) have shape `{id, runId, stage, message, at}` in `backend/core`, but no type in `shared/schemas.ts`. Unit 10 will add a frontend Zod schema unless the team adds it to the contract.
 - Resolving a peer item directly from the queue (backend allows it) still leaves the peer `proposed`; the queue card links to Peers for the real decision. Fine for the demo; revisit if judges try it.
 - API mode: `getRunBundle` already calls `GET /runs/:id`; Hide shipped the matching full-bundle route at `e3ce7f8`. Live verification awaits the Railway URL.
