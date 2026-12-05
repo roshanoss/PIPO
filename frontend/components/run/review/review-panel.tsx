@@ -66,7 +66,12 @@ export function ReviewPanel({ runId }: Props) {
         </div>
       )}
 
-      <ExportBar runId={runId} openCount={open.length} stage={data.run.stage} />
+      <ExportBar
+        runId={runId}
+        openCount={open.length}
+        stage={data.run.stage}
+        showRevealLink={data.run.mode === "backtest" && data.valuation.actualIpoPrice !== undefined}
+      />
     </section>
   );
 }

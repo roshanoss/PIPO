@@ -1,6 +1,10 @@
 "use client";
 
-import type { ValuationMethod } from "@shared/schemas";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Lock } from "lucide-react";
+import type { Range, ValuationMethod } from "@shared/schemas";
+import { formatMetric } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
 import { FootballField } from "./football-field";
 import { PeerMultiplesTable } from "./peer-multiples-table";
@@ -18,10 +22,14 @@ interface Props {
 }
 
 export function ValuationPanel({ runId }: Props) {
+  const pathname = usePathname();
   const { data } = useRunBundle(runId);
   if (!data) return null;
 
   const { valuation } = data;
+  const openCount = data.reviewItems.filter((i) => i.status === "open").length;
+  const backtest = data.run.mode === "backtest" && valuation.actualIpoPrice !== undefined;
+  const revealed = backtest && openCount === 0;
   const approvedPeers = data.peers.filter((p) => p.decision === "approved").length;
 
   if (valuation.method === "unsupported") {
@@ -47,13 +55,29 @@ export function ValuationPanel({ runId }: Props) {
               {methodLabels[valuation.method]} · {approvedPeers} approved peers
             </span>
           </div>
-          <Legend />
+          <Legend showActual={revealed} />
         </div>
+        {revealed && valuation.actualIpoPrice !== undefined && (
+          <RevealResult actual={valuation.actualIpoPrice} implied={valuation.impliedPricePerShare} />
+        )}
         <FootballField
           implied={valuation.impliedPricePerShare}
           peerCount={approvedPeers}
           filed={filedRanges(data)}
+          actual={revealed ? valuation.actualIpoPrice : undefined}
         />
+        {backtest && !revealed && (
+          <p className="flex items-center gap-2 text-[13px]/[18px] text-ink-muted">
+            <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+            The actual IPO price is revealed once the review queue is empty ({openCount} open).
+            <Link
+              href={`${pathname}?tab=review`}
+              className="rounded text-brand outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus"
+            >
+              Open review queue
+            </Link>
+          </p>
+        )}
         {!valuation.impliedPricePerShare && (
           <p className="text-[13px]/[18px] text-ink-muted">
             No peer-implied price yet; showing filed ranges only.
@@ -76,7 +100,31 @@ export function ValuationPanel({ runId }: Props) {
   );
 }
 
-function Legend() {
+// Where the actual price landed against the peer-implied range: a comparison
+// of backend numbers, nothing calculated.
+function RevealResult({ actual, implied }: { actual: number; implied?: Range }) {
+  const price = formatMetric(actual, "USD_per_share");
+  if (!implied) {
+    return (
+      <p className="text-[14px]/[20px] text-ink-secondary">
+        Actual IPO price <span className="font-medium text-chart-actual tabular-nums">{price}</span>
+      </p>
+    );
+  }
+  const position = actual < implied.low ? "below" : actual > implied.high ? "above" : "inside";
+  return (
+    <p className="text-[14px]/[20px] text-ink-secondary">
+      Actual IPO price <span className="font-medium text-chart-actual tabular-nums">{price}</span>{" "}
+      landed {position} the peer-implied range (
+      <span className="tabular-nums">
+        {formatMetric(implied.low, "USD_per_share")}–{formatMetric(implied.high, "USD_per_share")}
+      </span>
+      ).
+    </p>
+  );
+}
+
+function Legend({ showActual }: { showActual: boolean }) {
   return (
     <div className="flex items-center gap-4 text-[12px]/[16px] text-ink-muted">
       <span className="flex items-center gap-1.5">
@@ -95,6 +143,12 @@ function Legend() {
         <span className="h-2.5 w-4 rounded-sm bg-chart-2" aria-hidden />
         Filed range
       </span>
+      {showActual && (
+        <span className="flex items-center gap-1.5">
+          <span className="h-3 w-0 border-l-2 border-dashed border-chart-actual" aria-hidden />
+          Actual IPO price
+        </span>
+      )}
     </div>
   );
 }

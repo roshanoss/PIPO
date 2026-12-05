@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01–05, 07–09 done. Next: unit 06 (Reveal, minimal).
+- Build: units 01–09 done. Next: unit 10 (API wiring).
 
 ## Current Goal
 
@@ -16,6 +16,7 @@ Update this file after every meaningful implementation change.
 - Unit 02: Data layer (`context/specs/02-data-layer.md`), started 2026-12-05. Implemented: `lib/schemas.ts` (Zod mirrors with compile-time contract checks), `lib/api.ts` (fixture mode + typed `ApiError`), `lib/format.ts`, `lib/queries.ts`, TanStack Query provider, `/runs/[runId]` header with a temporary debug metric list. Build, tsc and lint pass; `/runs/run_demo` and `/runs/nope` checked in the browser.
 - Shell polish (2026-12-05, Joey asked, impeccable polish): app bar, dark `shadow-container`, run header with meta row and mode/stage pills, URL-synced underline tabs (`?tab=`, default `valuation`; other tabs show a placeholder naming their unit), metrics table with source filing and `StatusBadge`, dev badge hidden. Added `frontend/PRODUCT.md` (impeccable context, derived from the context files). `ui-context.md` updated to match.
 - Unit 03: Source drawer & ValueCell (`context/specs/03-source-drawer.md`), 2026-12-05. `ValueCell` (verified / needs-review / open states) opens a non-modal 480px drawer (framer-motion slide, reduced-motion aware) that fetches the passage via `usePassage`, shows filing form, date, section and "View on SEC", and fades in the highlighted quote (or warns if the quote is not verbatim). The panel area pads right while the drawer is open so every number stays clickable. Metrics table values are ValueCells. Checked in the browser: open, swap, Escape, focus return.
+- Unit 06: Reveal, minimal (`context/specs/06-reveal.md`), 2026-12-05. Backtest only: while review items are open the Valuation tab shows a locked note with the open count and a link to Review; at zero, a dashed `chart-actual` line and label at `valuation.actualIpoPrice` ($27.00), a legend entry and the line "landed inside / above / below the peer-implied range" (comparison only, no math). Review export bar links to the reveal. No bell, chime or beam (unit 11). Checked in the browser.
 - Unit 09: Setup & progress (`context/specs/09-setup-progress.md`), 2026-12-05. `/` is the start page (company/ticker, as-of, Backtest/Live, Start → `POST /runs`, then `/runs/:id?tab=progress`) with a one-click Northwind example chip and a demo-data note; replaces the unit 01 token page. Progress tab: 9 stages, done/active/pending from `run.stage`, count-only summaries, links to Review. `RunTabPanel` is now an exhaustive switch (no placeholders left). SSE live updates are unit 10.
 - Unit 07: Changes (`context/specs/07-changes.md`), 2026-12-05. Changes tab: one table of diff items (tie-out, inconsistent, changed), values per filing as ValueCells (old value `superseded`: struck, muted), backend note, linked review status; tie-out rows tinted `error-bg`. Added `formatShortDate`. Football field now shows the full S-1/A $26–$28 range from the updated fixture. Checked in the browser with the drawer open.
 - Unit 08: Peer review (`context/specs/08-peer-review.md`), 2026-12-05. Peers tab: 3-column cards (proposed first) with decision badge, reason, calculated EV/Revenue, 424B4 citation links, Approve / Reject with optional inline reason. `lib/api.ts` `decidePeer` → `POST /peers/:id/decision`; fixture mode sets the decision and resolves the peer's open review item, like the backend. Checked in the browser: approve and reject both drop the Review badge.
@@ -32,15 +33,15 @@ Update this file after every meaningful implementation change.
 
 Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
 
-1. Unit 06 Reveal (minimal): queue at zero unlocks export and shows the actual IPO price line.
-2. Unit 10 API wiring, then unit 11 polish.
+1. Unit 10 API wiring: needs the deployed API URL and `backend/core` wired to Roshan's modules.
+2. Unit 11 polish (reveal bell/chime, beam, motion, maybe 3D).
 
 ## Open Questions
 
 - Which two other pre-warmed companies go on the start page chips? Only Northwind (fixture) exists today.
 - Run events (`GET /runs/:id/events`, SSE) have shape `{id, runId, stage, message, at}` in `backend/core`, but no type in `shared/schemas.ts`. Unit 10 will add a frontend Zod schema unless the team adds it to the contract.
 - Resolving a peer item directly from the queue (backend allows it) still leaves the peer `proposed`; the queue card links to Peers for the real decision. Fine for the demo; revisit if judges try it.
-- `valuation.actualIpoPrice` has no `Source`, so the reveal line cannot open a passage. Ask Koushik for a sourced metric (e.g. the 424B4 price) before unit 06.
+- `valuation.actualIpoPrice` has no `Source`, so the reveal line cannot open a passage. Unit 06 shows it as plain text with a "Source not in the run data yet" tooltip. Ask Koushik for a sourced metric (e.g. the 424B4 price).
 - API mode: `getRunBundle` calls `GET /runs/:id`, which is not in the endpoint map (the backend exposes per-resource routes). Unit 10 must either compose the bundle from those routes or ask Hide for a bundle endpoint.
 - Share counts are formatted as `152.4M shares`; `ui-context.md` does not define a share format. Confirm.
 - Spec 01 asks for Tailwind colors `link-underline` (`--accent-link-underline`), `info` (`--state-info`) and `chart-4`, but `ui-context.md` defines no such tokens. Left out of unit 01; add the tokens to `ui-context.md` first if they are needed.

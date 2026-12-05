@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CircleAlert, CircleCheck, Lock } from "lucide-react";
 import type { Stage } from "@shared/schemas";
 import { ApiError } from "@/lib/api";
@@ -9,9 +11,12 @@ interface Props {
   runId: string;
   openCount: number;
   stage: Stage;
+  /** Backtest runs reveal the actual IPO price on Valuation once clear. */
+  showRevealLink: boolean;
 }
 
-export function ExportBar({ runId, openCount, stage }: Props) {
+export function ExportBar({ runId, openCount, stage, showRevealLink }: Props) {
+  const pathname = usePathname();
   const exportRun = useExportRun(runId);
   const exported = stage === "exported";
   const locked = openCount > 0;
@@ -32,6 +37,17 @@ export function ExportBar({ runId, openCount, stage }: Props) {
       <div className="flex items-center justify-between gap-6">
         <p id="export-status" className="text-[14px]/[20px] text-ink-secondary">
           {status}
+          {showRevealLink && !locked && (
+            <>
+              {" "}
+              <Link
+                href={`${pathname}?tab=valuation`}
+                className="rounded text-brand outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-focus"
+              >
+                See the reveal
+              </Link>
+            </>
+          )}
         </p>
         <button
           type="button"

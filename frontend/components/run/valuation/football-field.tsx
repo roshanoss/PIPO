@@ -14,6 +14,8 @@ interface Props {
   implied?: Range;
   peerCount: number;
   filed: FiledRange[];
+  /** Actual IPO price, shown only at the reveal (backtest, queue empty). */
+  actual?: number;
 }
 
 // Axis geometry only (where to draw); no valuation numbers are computed here.
@@ -25,10 +27,11 @@ function axisDomain(values: number[]): { min: number; max: number; ticks: number
   return { min, max, ticks };
 }
 
-export function FootballField({ implied, peerCount, filed }: Props) {
+export function FootballField({ implied, peerCount, filed, actual }: Props) {
   const plotted = [
     ...(implied ? [implied.low, implied.high] : []),
     ...filed.flatMap((r) => [r.low?.value, r.high?.value]),
+    actual,
   ].filter((v): v is number => v !== undefined);
 
   if (plotted.length === 0) return null;
@@ -38,7 +41,7 @@ export function FootballField({ implied, peerCount, filed }: Props) {
 
   return (
     <div className="rounded-xl border border-line bg-surface p-6">
-      <div className="relative">
+      <div className={`relative ${actual !== undefined ? "pt-7" : ""}`}>
         {/* Gridlines span every row, behind the bars. */}
         <div className="pointer-events-none absolute inset-y-0 right-0 left-[220px]" aria-hidden>
           {ticks.map((t) => (
@@ -49,6 +52,23 @@ export function FootballField({ implied, peerCount, filed }: Props) {
             />
           ))}
         </div>
+
+        {actual !== undefined && (
+          <div className="pointer-events-none absolute top-0 right-0 bottom-6 left-[220px] z-10">
+            <div
+              className="absolute top-0 bottom-0 -translate-x-1/2"
+              style={{ left: `${pct(actual)}%` }}
+            >
+              <span
+                title="Source not in the run data yet"
+                className="pointer-events-auto absolute top-0 left-1/2 -translate-x-1/2 text-[12px]/[16px] font-medium whitespace-nowrap text-chart-actual tabular-nums"
+              >
+                Actual IPO {formatMetric(actual, UNIT)}
+              </span>
+              <div className="absolute top-5 bottom-0 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-chart-actual" />
+            </div>
+          </div>
+        )}
 
         <div className="relative space-y-6">
           {implied && (
