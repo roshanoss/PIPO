@@ -6,6 +6,7 @@ import { Circle, CircleCheck } from "lucide-react";
 import type { RunBundle, Stage } from "@shared/schemas";
 import { formatDate } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
+import { TextShimmer } from "@/components/motion/text-shimmer";
 
 const stages: { id: Stage; label: string }[] = [
   { id: "created", label: "Created" },
@@ -97,7 +98,11 @@ export function ProgressPanel({ runId }: Props) {
               </span>
               <div className="min-w-0">
                 <p className={`text-[15px]/[22px] ${state === "pending" ? "text-ink-muted" : "text-ink"}`}>
-                  {stage.label}
+                  {state === "active" && stage.id !== "exported" ? (
+                    <TextShimmer duration={2.2}>{stage.label}</TextShimmer>
+                  ) : (
+                    stage.label
+                  )}
                   <span className="sr-only">
                     {state === "done" ? ", done" : state === "active" ? ", in progress" : ", pending"}
                   </span>

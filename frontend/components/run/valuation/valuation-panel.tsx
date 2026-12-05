@@ -3,16 +3,28 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
 import { Bell, Lock } from "lucide-react";
 import type { Metric, Range, ValuationMethod } from "@shared/schemas";
 import { fromMetric, ValueCell } from "@/components/shared/value-cell";
+import { confetti } from "@/components/motion/confetti";
 import { canAutoplay, playChime } from "@/lib/chime";
 import { formatMetric } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
 import { FootballField } from "./football-field";
 import { PeerMultiplesTable } from "./peer-multiples-table";
 import { filedRanges } from "./price-points";
+
+// three.js only loads when the 3D view is opened, and never on the server.
+const FootballField3D = dynamic(() => import("./football-field-3d"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[420px] items-center justify-center rounded-xl border border-line bg-surface text-[13px]/[18px] text-ink-muted">
+      Loading 3D view…
+    </div>
+  ),
+});
 
 const methodLabels: Record<ValuationMethod, string> = {
   ev_revenue: "EV / Revenue",
@@ -28,6 +40,7 @@ interface Props {
 export function ValuationPanel({ runId }: Props) {
   const pathname = usePathname();
   const { data } = useRunBundle(runId);
+  const [view, setView] = useState<"2d" | "3d">("2d");
   if (!data) return null;
 
   const { valuation } = data;
@@ -59,7 +72,10 @@ export function ValuationPanel({ runId }: Props) {
               {methodLabels[valuation.method]} · {approvedPeers} approved peers
             </span>
           </div>
-          <Legend showActual={revealed} />
+          <div className="flex items-center gap-4">
+            <Legend showActual={revealed} />
+            <ViewToggle view={view} onChange={setView} />
+          </div>
         </div>
         {revealed && valuation.actualIpoPrice !== undefined && (
           <RevealResult
@@ -74,12 +90,20 @@ export function ValuationPanel({ runId }: Props) {
             )}
           />
         )}
-        <FootballField
-          implied={valuation.impliedPricePerShare}
-          peerCount={approvedPeers}
-          filed={filedRanges(data)}
-          actual={revealed ? valuation.actualIpoPrice : undefined}
-        />
+        {view === "3d" ? (
+          <FootballField3D
+            implied={valuation.impliedPricePerShare}
+            filed={filedRanges(data)}
+            actual={revealed ? valuation.actualIpoPrice : undefined}
+          />
+        ) : (
+          <FootballField
+            implied={valuation.impliedPricePerShare}
+            peerCount={approvedPeers}
+            filed={filedRanges(data)}
+            actual={revealed ? valuation.actualIpoPrice : undefined}
+          />
+        )}
         {backtest && !revealed && (
           <p className="flex items-center gap-2 text-[13px]/[18px] text-ink-muted">
             <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
@@ -120,22 +144,37 @@ export function ValuationPanel({ runId }: Props) {
 const chimed = new Set<string>();
 
 // Swings once when the reveal appears; a click swings again and replays the chime.
+// Confetti in the run's own chart colours, thrown from the bell.
+function celebrate(from: Element | null) {
+  const css = getComputedStyle(document.documentElement);
+  const colors = ["--chart-actual", "--chart-1", "--chart-2", "--chart-3"]
+    .map((name) => css.getPropertyValue(name).trim())
+    .filter(Boolean);
+  // Burst from the middle of the screen at the bell's height, so it frames the chart.
+  const y = from ? from.getBoundingClientRect().top : window.innerHeight / 3;
+  void confetti({ origin: { x: window.innerWidth / 2, y }, colors, count: 160, spread: 110, power: 1.3 });
+}
+
 function RevealBell({ runId }: { runId: string }) {
   const reduce = useReducedMotion();
   const [swing, setSwing] = useState(0);
+  const [button, setButton] = useState<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (chimed.has(runId) || !canAutoplay()) return;
+    if (!button || chimed.has(runId)) return;
     chimed.add(runId);
-    playChime();
-  }, [runId]);
+    celebrate(button);
+    if (canAutoplay()) playChime();
+  }, [runId, button]);
 
   return (
     <button
+      ref={setButton}
       type="button"
       aria-label="Play reveal chime"
-      onClick={() => {
+      onClick={(event) => {
         playChime();
+        celebrate(event.currentTarget);
         setSwing((n) => n + 1);
       }}
       className="mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded align-middle text-chart-actual outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-focus"
@@ -194,6 +233,26 @@ function RevealResult({
       </span>
       ).
     </p>
+  );
+}
+
+function ViewToggle({ view, onChange }: { view: "2d" | "3d"; onChange: (v: "2d" | "3d") => void }) {
+  return (
+    <div role="group" aria-label="Chart view" className="inline-flex rounded-lg border border-line p-0.5">
+      {(["2d", "3d"] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          onClick={() => onChange(v)}
+          className={`rounded-md px-2.5 py-1 text-[12px]/[16px] font-medium uppercase outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus ${
+            view === v ? "bg-selected text-ink" : "text-ink-muted hover:text-ink"
+          }`}
+        >
+          {v}
+        </button>
+      ))}
+    </div>
   );
 }
 
