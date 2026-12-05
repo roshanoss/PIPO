@@ -227,6 +227,36 @@ report to stdout and progress to stderr. Exit codes: `0` valued, `1` ran but
 could not value reliably, `2` missing key or ingest blocked. It never prints the
 key. `GEMINI_API_KEY` must be in the environment or the repo-root `.env`.
 
+### RunBundle hand-off
+
+The runner also exposes the live pipeline to the API/orchestrator without going
+through the CLI report:
+
+    from backend.ingest.e2e import build_run_bundle
+
+    bundle = build_run_bundle("FIG", run=existing_run)
+
+For an async caller, use `await build_run_bundle_async("FIG", run=existing_run)`;
+it runs the blocking pipeline in a worker thread so the SSE event loop is not
+held for the roughly 40-second live run.
+
+Pass the caller's `Run` to keep its id, mode and as-of date. The returned
+`RunBundle` contains the target filings and passages, the peer 424B4 filings and
+passages cited by `valuation.peerMultiples[].inputs`, verified target metrics,
+the full live diff output, and open review items. Filings, passages, metrics,
+peers, diffs and reviews are all re-keyed with the run id before return, so a
+second live run of the same company cannot overwrite the first in `Store`.
+An unsupported valuation is a normal bundle with its reason; missing key, failed
+ingest, missing verified target metrics, failed diff extraction, or failed peer
+discovery raise `LiveRunError` with a safe message and a shell-compatible `code`
+(`1` for no target metrics, `2` for a blocked run).
+
+Optional injection points (`fetcher`, `client`, `searcher`, `ranker`,
+`diff_extractor`, `peer_notes`, `root`, `on_event`) make the pipeline usable
+from tests or a background job without reaching into its globals. Pass
+`peer_notes={peer_id: reason}` to preserve "Previously rejected" analyst
+context on peer reviews. `limit` is clamped to `3..8`.
+
 ## Environment
 
 | Variable | Needed for | Behavior when absent |
