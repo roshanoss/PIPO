@@ -151,9 +151,13 @@ def _pick(
                 preference = 1
         elif prefer == "shares":
             quote = (metric.source.quote or "").casefold()
-            # A prospectus can list Class A, Class B and Class C separately; prefer
-            # the total line when the extractor captured both the total and a class.
-            if "total" in quote or "class a, class b, and class c" in quote:
+            # The post-IPO share count is an IPO fact, not a dated balance-sheet
+            # fact. Keep it ahead of every dated count even when the dated line
+            # happens to say "Total shares".
+            if period.upper() == "IPO":
+                preference = 2
+            elif "total" in quote or "class a, class b, and class c" in quote:
+                # Within an IPO/dated tie, prefer a total line over a single class.
                 preference = 1
         if prefer == "cash":
             # Recency matters more than line-item wording: an older, narrower

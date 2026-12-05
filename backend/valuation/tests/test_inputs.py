@@ -71,6 +71,21 @@ def test_target_cash_prefers_latest_period_over_a_narrower_quote():
     assert target.cash == pytest.approx(618.6e6)
 
 
+def test_target_shares_prefer_ipo_over_a_dated_total_line():
+    metrics = target_metrics()
+    metrics.append(
+        metric(
+            "shares_outstanding_post_ipo",
+            999.0,
+            "shares_millions",
+            "2026-09-30",
+            quote="Total shares outstanding",
+        )
+    )
+    target = build_target_input(COMPANY, metrics)
+    assert target.shares == pytest.approx(152.4e6)
+
+
 def test_target_missing_shares_is_an_error():
     metrics = [m for m in target_metrics() if m.name != "shares_outstanding_post_ipo"]
     with pytest.raises(InputError, match="post-IPO shares"):
