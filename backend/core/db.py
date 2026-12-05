@@ -142,6 +142,28 @@ class Store:
     def open_reviews(self, run_id: str) -> list[dict]:
         return [row for row in self.list_reviews(run_id) if row.get("status") == "open"]
 
+    def run_bundle(self, run_id: str) -> Optional[dict]:
+        """Full RunBundle for GET /runs/{id}. None until valuation has been saved."""
+        run = self.get_run(run_id)
+        valuation = self.get_valuation(run_id)
+        if run is None or valuation is None:
+            return None
+
+        def drop(row: dict, *keys: str) -> dict:
+            hidden = {"runId", "_id", *keys}
+            return {key: value for key, value in row.items() if key not in hidden}
+
+        return {
+            "run": drop(run),
+            "filings": [drop(row) for row in self._list("filings", run_id)],
+            "passages": [drop(row) for row in self._list("passages", run_id)],
+            "metrics": [drop(row) for row in self.list_metrics(run_id)],
+            "peers": [drop(row) for row in self.list_peers(run_id)],
+            "valuation": drop(valuation, "id"),
+            "diffItems": [drop(row) for row in self.list_diffs(run_id)],
+            "reviewItems": [dict(row) for row in self.list_reviews(run_id)],
+        }
+
     def append_audit(self, doc: dict) -> None:
         if self.db is None:
             self.mem["audit_log"].append(doc)

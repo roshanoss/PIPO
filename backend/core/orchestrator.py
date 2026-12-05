@@ -161,11 +161,21 @@ async def orchestrate(run_id: str, store: Store | None = None) -> None:
         return
     run = Run.model_validate({k: v for k, v in raw.items() if k != "runId"})
     bundle = adapt(load_bundle(), run)
+    live_failed = False
     if not fixtures_enabled():
         try:
             bundle = await _from_modules(run, bundle)
         except Exception:
-            log.exception("live modules failed for %s; keeping the fixture slice already loaded", run_id)
+            log.exception("live modules failed for %s", run_id)
+            demo = load_bundle()
+            run = run.model_copy(update={"company": demo.run.company, "cik": demo.run.cik})
+            bundle = adapt(demo, run)
+            current = store.get_run(run_id) or raw
+            store.save_run({**current, "company": run.company, "cik": run.cik})
+            live_failed = True
+
+    if live_failed:
+        _emit(store, run_id, "ingesting", "Live data failed; showing the demo company.")
 
     notes: dict[str, str] = {}
     for peer in bundle.peers:

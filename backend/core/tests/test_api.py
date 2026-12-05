@@ -103,6 +103,47 @@ def test_passage_returns_the_quoted_source():
     assert quote in passage.json()["text"]
 
 
+def test_get_run_returns_the_bundle():
+    from shared.schemas import RunBundle
+
+    run_id = _start()
+    missing = client.get("/runs/run_missing")
+    assert missing.status_code == 404
+
+    response = client.get(f"/runs/{run_id}")
+    assert response.status_code == 200, response.text
+    bundle = RunBundle.model_validate(response.json())
+    assert bundle.run.id == run_id
+    assert bundle.filings and bundle.passages and bundle.metrics and bundle.peers
+    assert bundle.valuation.method
+    assert bundle.diffItems and bundle.reviewItems
+
+
+def test_live_failure_shows_the_demo_company():
+    os.environ["USE_FIXTURES"] = "0"
+
+    async def boom(run, bundle):
+        raise RuntimeError("edgar down")
+
+    import backend.core.orchestrator as orchestrator
+
+    original = orchestrator._from_modules
+    orchestrator._from_modules = boom
+    try:
+        response = client.post("/runs", json={"company": "Figma", "asOf": "2026-11-20", "mode": "backtest"})
+        assert response.status_code == 200, response.text
+        run_id = response.json()["id"]
+        bundle = client.get(f"/runs/{run_id}")
+        assert bundle.status_code == 200, bundle.text
+        assert bundle.json()["run"]["company"] == "Northwind Ledger, Inc."
+        events = client.get(f"/runs/{run_id}/events")
+        assert "Live data failed; showing the demo company." in events.text
+        assert "Figma" not in bundle.json()["run"]["company"]
+    finally:
+        orchestrator._from_modules = original
+        os.environ["USE_FIXTURES"] = "1"
+
+
 def set_and_get():
     from backend.core.db import get_store
 

@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict
 
-from shared.schemas import Peer, ReviewItem, Run, RunMode
+from shared.schemas import Peer, ReviewItem, Run, RunBundle, RunMode
 
 from backend.core.archil_client import connect as archil_connect
 from backend.core.db import get_store
@@ -134,6 +134,16 @@ def create_app() -> FastAPI:
         get_store().save_run(run.model_dump())
         tasks.add_task(orchestrate, run.id)
         return run
+
+    @app.get("/runs/{run_id}", response_model=RunBundle, response_model_exclude_none=True)
+    def get_run(run_id: str) -> RunBundle:
+        store = get_store()
+        if store.get_run(run_id) is None:
+            raise HTTPException(status_code=404, detail="run not found")
+        bundle = store.run_bundle(run_id)
+        if bundle is None:
+            raise HTTPException(status_code=404, detail="run not ready")
+        return RunBundle.model_validate(bundle)
 
     @app.get("/runs/{run_id}/events")
     def events(run_id: str) -> StreamingResponse:
