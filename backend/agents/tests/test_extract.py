@@ -147,6 +147,51 @@ def test_concurrency_from_env(monkeypatch):
     assert concurrency() == DEFAULT_CONCURRENCY
 
 
+class FlakyModels(FakeModels):
+    """Raises (like a 429 that outlived its retries) on the listed call numbers."""
+
+    def __init__(self, responses, fail_on):
+        super().__init__(responses)
+        self.fail_on = set(fail_on)
+
+    def generate_content(self, **kwargs):
+        self.calls.append(kwargs)
+        if len(self.calls) - 1 in self.fail_on:
+            raise RuntimeError("429 RESOURCE_EXHAUSTED")
+        return self.responses.pop(0)
+
+
+def test_failed_batch_is_skipped_and_the_rest_are_kept(bundle, monkeypatch):
+    monkeypatch.setenv("GEMINI_CONCURRENCY", "1")  # deterministic call order
+    s1 = [p for p in bundle.passages if p.filingId == "fil_s1"]
+    good = response([row("revenue", 412.6, "USD_millions", "our total revenue was $412.6 million", "psg_s1_summary")])
+    models = FlakyModels([good], fail_on={1})
+    metrics = extract_metrics(s1, ["revenue"], "Northwind", client=SimpleNamespace(models=models), max_chars=300)
+    assert len(models.calls) == 2
+    assert [m.name for m in metrics] == ["revenue"] and metrics[0].verified
+
+
+def test_every_batch_failing_raises(bundle):
+    models = FlakyModels([], fail_on={0})
+    with pytest.raises(RuntimeError, match="extraction batch"):
+        extract_metrics(bundle.passages[:1], ["revenue"], "Northwind", client=SimpleNamespace(models=models))
+
+
+def test_requests_are_paced_by_gemini_rpm(bundle, monkeypatch):
+    import time
+
+    from agents.extract import requests_per_minute
+
+    monkeypatch.setenv("GEMINI_RPM", "600")  # one request start every 0.1s
+    assert requests_per_minute() == 600
+    client, models = fake_client(*([[]] * 4))
+    started = time.perf_counter()
+    extract_metrics(bundle.passages, ["revenue"], "Northwind", client=client, max_chars=300, max_batches=4)
+    assert len(models.calls) == 4 and time.perf_counter() - started >= 0.28
+    monkeypatch.setenv("GEMINI_RPM", "junk")
+    assert requests_per_minute() == 0
+
+
 @pytest.mark.skipif(not has_api_key(), reason="live API test needs GEMINI_API_KEY (env or .env)")
 def test_live_extraction(bundle):
     s1 = [p for p in bundle.passages if p.filingId == "fil_s1"]

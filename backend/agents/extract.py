@@ -8,6 +8,8 @@ import json
 import logging
 import os
 import re
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, Iterable, Optional, Sequence, TypeVar
@@ -26,6 +28,9 @@ MAX_OUTPUT_TOKENS = 16000
 MAX_BATCH_CHARS = 60_000
 REQUEST_TIMEOUT_MS = 120_000
 RETRY_STATUS_CODES = [429, 500, 502, 503, 504]
+# Backoff 1+2+4+8+16+32s outlasts the ~33s "retry in" window Gemini sends with a free-tier 429.
+RETRY_ATTEMPTS = 7
+RETRY_MAX_DELAY_S = 40.0
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 PRIORITY_SECTION_RE = re.compile(r"summary|selected (consolidated )?financial|capitalization|the offering", re.I)
@@ -98,6 +103,32 @@ def concurrency() -> int:
         return DEFAULT_CONCURRENCY
 
 
+def requests_per_minute() -> int:
+    """GEMINI_RPM paces request starts (e.g. 14 for a 15-RPM free-tier key). 0 or unset = no pacing."""
+    load_env()
+    try:
+        return max(0, int(os.environ.get("GEMINI_RPM") or 0))
+    except ValueError:
+        return 0
+
+
+_pace_lock = threading.Lock()
+_next_start = 0.0
+
+
+def _pace() -> None:
+    """Space request starts evenly across all threads when GEMINI_RPM is set."""
+    global _next_start
+    rpm = requests_per_minute()
+    if rpm <= 0:
+        return
+    with _pace_lock:
+        now = time.monotonic()
+        start = max(now, _next_start)
+        _next_start = start + 60.0 / rpm
+    time.sleep(start - now)
+
+
 T = TypeVar("T")
 R = TypeVar("R")
 
@@ -126,7 +157,7 @@ def _client(client: Any) -> Any:
     from google import genai  # imported lazily so tests and the offline demo need no key
     from google.genai import types
 
-    retry = types.HttpRetryOptions(attempts=4, initial_delay=1.0, max_delay=20.0,
+    retry = types.HttpRetryOptions(attempts=RETRY_ATTEMPTS, initial_delay=1.0, max_delay=RETRY_MAX_DELAY_S,
                                    http_status_codes=RETRY_STATUS_CODES)
     return genai.Client(  # explicit api_key, so a stray GOOGLE_API_KEY can't take precedence
         api_key=api_key,
@@ -260,12 +291,22 @@ def extract_metrics(
     llm = _client(client)
     instructions = _instructions(metric_names, entity)
 
-    def run_batch(batch: Sequence[Passage]) -> list[dict]:
-        return _response_rows(_call_model(llm, f"{instructions}\n\n{_render(batch)}"))
+    def run_batch(batch: Sequence[Passage]) -> Optional[list[dict]]:
+        """Rows for one batch, or None when the request failed after its retries."""
+        _pace()
+        try:
+            return _response_rows(_call_model(llm, f"{instructions}\n\n{_render(batch)}"))
+        except Exception as exc:  # one rate-limited or failed batch must not sink the others
+            log.warning("extraction batch of %d passages failed and is skipped: %s", len(batch), exc)
+            return None
 
+    results = parallel_map(run_batch, batches)
+    failed = sum(rows is None for rows in results)
+    if batches and failed == len(batches):
+        raise RuntimeError(f"every extraction batch failed ({failed} of {len(batches)}); see the warnings above")
     metrics: dict[str, Metric] = {}
-    for rows in parallel_map(run_batch, batches):
-        for row in rows:
+    for rows in results:
+        for row in rows or []:
             metric = _row_to_metric(row, entity, by_id)
             if metric is not None:
                 metrics.setdefault(metric.id, metric)
