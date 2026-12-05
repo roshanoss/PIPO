@@ -48,6 +48,29 @@ def test_target_inputs_normalize_units_and_prefer_fy_and_ipo():
     assert len(target.metrics) == 5
 
 
+def test_target_cash_prefers_latest_period_over_a_narrower_quote():
+    metrics = target_metrics()
+    metrics[2] = metric(
+        "cash_and_equivalents",
+        618.6,
+        "USD_millions",
+        "2026-09-30",
+        quote="Cash, cash equivalents, and marketable securities",
+    )
+    metrics.insert(
+        2,
+        metric(
+            "cash_and_equivalents",
+            487.0,
+            "USD_millions",
+            "2025-12-31",
+            quote="Cash and cash equivalents",
+        ),
+    )
+    target = build_target_input(COMPANY, metrics)
+    assert target.cash == pytest.approx(618.6e6)
+
+
 def test_target_missing_shares_is_an_error():
     metrics = [m for m in target_metrics() if m.name != "shares_outstanding_post_ipo"]
     with pytest.raises(InputError, match="post-IPO shares"):

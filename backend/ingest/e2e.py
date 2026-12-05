@@ -86,54 +86,9 @@ def _reattach_quotes(metrics, chunks):
     return repaired
 
 
-_FIELD_WORDS = {
-    "ipo_price": r"initial public offering price|per share",
-    "shares_outstanding_post_ipo": r"shares|outstanding",
-    "cash_and_equivalents": r"cash",
-    "total_debt": r"debt|borrowings|notes payable|loans",
-    "revenue": r"revenue",
-}
-
-
-def _repair_value_quotes(metrics, chunks):
-    """Last deterministic pass: build a verbatim quote around a verified value."""
-    repaired = []
-    for metric in metrics:
-        if not metric.verified:
-            keyword = _FIELD_WORDS.get(metric.name)
-            value = abs(float(metric.value))
-            forms = {f"{value:,.0f}", f"{value:g}", f"{value:,.2f}"}
-            if keyword:
-                for passage in chunks:
-                    if not re.search(keyword, passage.text, re.I):
-                        continue
-                    for form in forms:
-                        start = passage.text.find(form)
-                        if start < 0:
-                            continue
-                        end = start + len(form)
-                        line_start = passage.text.rfind("\n", 0, start)
-                        line_end = passage.text.find("\n", end)
-                        if line_start < 0:
-                            line_start = max(0, start - 100)
-                        if line_end < 0:
-                            line_end = min(len(passage.text), end + 100)
-                        quote = passage.text[line_start:line_end].strip()
-                        fixed = metric.model_copy(
-                            update={
-                                "source": metric.source.model_copy(
-                                    update={"filingId": passage.filingId, "passageId": passage.id, "quote": quote}
-                                )
-                            }
-                        )
-                        fixed = verify_metric(fixed, chunks)
-                        if fixed.verified:
-                            metric = fixed
-                            break
-                    if metric.verified:
-                        break
-        repaired.append(metric)
-    return repaired
+def _latest_balance_date(metrics):
+    dates = [m.period for m in metrics if re.fullmatch(r"\d{4}-\d{2}-\d{2}", m.period or "")]
+    return max(dates) if dates else None
 
 
 def _complete_inputs(client: Any, chunks, entity: str, metrics, all_chunks=None) -> list:
@@ -160,49 +115,61 @@ def _complete_inputs(client: Any, chunks, entity: str, metrics, all_chunks=None)
     candidates = sorted(candidates_by_id.values(), key=lambda p: p.charStart)[:30]
     log(f"    repairing {', '.join(missing)} from {len(candidates)} passages")
     extra = extract_metrics(candidates, missing, entity, client=client)
-    extra = _repair_value_quotes(_reattach_quotes(extra, candidates), candidates)
+    extra = _reattach_quotes(extra, candidates)
     if "cash_and_equivalents" in missing and not any(
         m.verified and m.name == "cash_and_equivalents" for m in extra
     ):
         # Some balance sheets label the line simply "Cash".
         alias = extract_metrics(candidates, ["cash"], entity, client=client)
-        extra = _merge_metrics(extra, _repair_value_quotes(_reattach_quotes(alias, candidates), candidates))
+        extra = _merge_metrics(extra, _reattach_quotes(alias, candidates))
     return _merge_metrics(metrics, [m for m in extra if m.verified])
 
 
 def _target_latest_inputs(client: Any, chunks, entity: str, metrics):
-    """Prefer the latest prose values when a balance-sheet table cannot be verified."""
-    if not any(
-        m.verified and m.name == "cash_and_equivalents" and m.period == "2025-03-31"
-        for m in metrics
+    """Prefer the latest prose/table values when a balance-sheet row cannot be verified."""
+    latest = _latest_balance_date(metrics)
+    if latest and not any(
+        m.verified and m.name == "cash_and_equivalents" and m.period == latest for m in metrics
     ):
         cash_candidates = [
             p
             for p in chunks
-            if re.search(r"cash and cash equivalents of.{0,120}(?:million|billion)", p.text, re.I | re.S)
+            if re.search(
+                r"cash and cash equivalents of.{0,120}(?:million|billion)", p.text, re.I | re.S
+            )
         ][:20]
         if cash_candidates:
-            log(f"    repairing latest target cash from {len(cash_candidates)} prose passages")
+            log(f"    repairing {latest} target cash from {len(cash_candidates)} prose passages")
             extra = extract_metrics(cash_candidates, ["cash_and_equivalents"], entity, client=client)
-            extra = _repair_value_quotes(_reattach_quotes(extra, cash_candidates), cash_candidates)
+            extra = _reattach_quotes(extra, cash_candidates)
             metrics = _merge_metrics(metrics, [m for m in extra if m.verified])
-    if not any(m.verified and m.name == "total_debt" for m in metrics):
+    if latest and not any(
+        m.verified and m.name == "total_debt" and m.period == latest for m in metrics
+    ):
         debt_tables = [
             p
             for p in chunks
-            if "Total debt" in p.text and "330,526" in p.text and "In thousands" in p.text
+            if re.search(r"total debt", p.text, re.I)
+            and re.search(r"in thousands|in millions", p.text, re.I)
+            and re.search(r"\d", p.text)
         ]
         debt_prose = [
             p
             for p in chunks
-            if re.search(r"\$\s?330\.5\s?million", p.text)
-            and re.search(r"debt|indebtedness|borrow", p.text, re.I)
+            if re.search(
+                r"(?:total debt|indebtedness|borrowings).{0,200}\$\s?\d", p.text, re.I | re.S
+            )
+            or re.search(
+                r"\$\s?\d[\d,.]*\s?(?:million|billion).{0,160}(?:debt|indebtedness|borrowings)",
+                p.text,
+                re.I | re.S,
+            )
         ]
         debt_candidates = (debt_tables + debt_prose)[:20]
         if debt_candidates:
-            log(f"    repairing target debt from {len(debt_candidates)} prose passages")
+            log(f"    repairing {latest} target debt from {len(debt_candidates)} passages")
             extra = extract_metrics(debt_candidates, ["total_debt"], entity, client=client)
-            extra = _repair_value_quotes(_reattach_quotes(extra, debt_candidates), debt_candidates)
+            extra = _reattach_quotes(extra, debt_candidates)
             metrics = _merge_metrics(metrics, [m for m in extra if m.verified])
     return metrics
 
@@ -211,9 +178,7 @@ def _extract(client: Any, filing, entity: str):
     chunks = passages.ingest_filing(filing, root=DEFAULT_CACHE)
     selected = passages.cover_and_summary_passages(chunks, max_chars=60_000)
     log(f"  extracting {entity} from {filing.form} {filing.id} ({len(selected)} passages)")
-    metrics = _repair_value_quotes(
-        _reattach_quotes(extract_peer_inputs(selected, entity, client=client), selected), selected
-    )
+    metrics = _reattach_quotes(extract_peer_inputs(selected, entity, client=client), selected)
     return _complete_inputs(client, selected, entity, metrics, all_chunks=chunks)
 
 
@@ -247,7 +212,7 @@ def run(company: str, limit: int, as_of: Optional[str], refresh: bool) -> int:
     log(f"    target extraction set: {len(target_chunks)} passages across {len(ingest.filings)} filings")
     try:
         target_metrics = extract_peer_inputs(target_chunks, target_company["name"], client=client)
-        target_metrics = _repair_value_quotes(_reattach_quotes(target_metrics, target_chunks), target_chunks)
+        target_metrics = _reattach_quotes(target_metrics, target_chunks)
         target_metrics = _complete_inputs(
             client, target_chunks, target_company["name"], target_metrics, all_chunks=ingest.passages
         )

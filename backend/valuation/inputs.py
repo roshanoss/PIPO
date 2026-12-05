@@ -153,6 +153,10 @@ def _pick(
             # the total line when the extractor captured both the total and a class.
             if "total" in quote or "class a, class b, and class c" in quote:
                 preference = 1
+        if prefer == "cash":
+            # Recency matters more than line-item wording: an older, narrower
+            # "cash" line must not outrank the latest balance-sheet cash.
+            return _period_key(period), preference, metric.id
         return preference, _period_key(period), metric.id
 
     return max(candidates, key=rank)
