@@ -35,7 +35,7 @@ Routes in `backend/core/app.py` (checked at `e3ce7f8`): `POST /runs` (starts `or
 
 Gaps for unit 10: the full `RunBundle` endpoint is now shipped. A deployed Railway URL is still required before the frontend can set `NEXT_PUBLIC_API_URL`, add and validate the SSE client, and test the live flow end to end.
 
-Last pull: 2026-12-05, origin/main `fd7c86c`: judge-facing README and live-demo link added; no API route or schema changes. Earlier: `a275401` added `run_fig.json` under `shared/fixtures`; `8149793` added a backend ingest RunBundle handoff; `e3ce7f8` added `GET /runs/{id}`. Frontend fixture mode includes Figma separately; deployed API verification remains pending. With default `USE_FIXTURES=1`, the backend serves fixture data through its routes.
+Last pull: 2026-12-05, origin/main `d60aec6`: README screenshots and team credits added; no API route or schema changes. Earlier: `a275401` added `run_fig.json` under `shared/fixtures`; `8149793` added a backend ingest RunBundle handoff; `e3ce7f8` added `GET /runs/{id}`. Frontend fixture mode includes Figma separately; deployed API verification remains pending. With default `USE_FIXTURES=1`, the backend serves fixture data through its routes.
 
 ## Contract Change Log
 

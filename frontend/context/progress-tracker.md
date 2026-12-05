@@ -51,6 +51,8 @@ Update this file after every meaningful implementation change.
 
 Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
 
+Deployment check 2026-12-05: both `pipo-957b.vercel.app` and `nycpipo.vercel.app` still serve the Northwind-only build after Figma reached GitHub main. No GitHub deployment check appeared for `4fc0ac8`; local Vercel CLI token is invalid. The Vercel owner needs to inspect the project connection and redeploy current main.
+
 1. When the Railway URL is available, test API mode separately from the fixture demo.
 2. Production fixture rehearsal at 1280×800 passed through both chart views, both resolutions, export and the $27.00 reveal with its 424B4 source. No console errors. TypeScript, lint, build and simulated SSE checks passed.
 
