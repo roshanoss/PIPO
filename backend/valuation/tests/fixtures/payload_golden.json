@@ -1,0 +1,39 @@
+{
+  "method": null,
+  "sic": "7372",
+  "actualIpoPrice": 21.0,
+  "target": {
+    "revenue": 600000000,
+    "cash": 150000000,
+    "debt": 250000000,
+    "shares": 120000000,
+    "ebitda": null,
+    "bookEquity": null
+  },
+  "peers": [
+    {
+      "peerId": "a",
+      "ipoPrice": 20,
+      "shares": 100000000,
+      "cash": 300000000,
+      "debt": 200000000,
+      "revenue": 475000000
+    },
+    {
+      "peerId": "b",
+      "ipoPrice": 30,
+      "shares": 50000000,
+      "cash": 100000000,
+      "debt": 0,
+      "revenue": 400000000
+    },
+    {
+      "peerId": "c",
+      "ipoPrice": 10,
+      "shares": 200000000,
+      "cash": 200000000,
+      "debt": 500000000,
+      "revenue": 500000000
+    }
+  ]
+}
