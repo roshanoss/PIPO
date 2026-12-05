@@ -4,9 +4,9 @@ PIPO estimates what a company is worth at IPO from recent-IPO peers, and shows w
 
 Built for equity-capital-markets and IPO advisory teams who have to defend a price range. A wrong range, or a change buried in an amendment, is a number nobody can stand behind.
 
-**Live demo:** https://YOUR-PROJECT.vercel.app
+**Live demo:** https://nycpipo.vercel.app/
 
-Replace that address with the Vercel production URL before publishing. The public site walks through a prepared company, so a judge can click the full path without API keys.
+The public site walks through a prepared company, so a judge can click the full path without API keys.
 
 ## What you get
 
