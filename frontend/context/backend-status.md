@@ -30,9 +30,11 @@ Status: `fixture` (use `run_demo.json`) → `stub` (API exists, returns fixture 
 
 Deployed API URL: not yet. Railway config is on main (`railway.toml`); `.env.example` says to set `NEXT_PUBLIC_API_URL` in Vercel to the Railway URL once deployed.
 
-No `GET /runs/:id` bundle endpoint exists; `lib/api.ts` `getRunBundle` must compose the bundle from the per-resource routes in unit 10 (or ask Hide for one). Response shapes of the stubs are not yet checked against `shared/schemas.ts`.
+Routes in `backend/core/app.py` (checked at `0e41dc0`): `POST /runs` (starts `orchestrate` in the background), `GET /runs/{id}/events` (SSE), `/peers`, `POST /peers/{id}/decision`, `/valuation` (404 "valuation not ready" until the pipeline saves it), `/diff`, `/queue`, `POST /queue/{id}/resolve`, `POST /runs/{id}/export` (409 `{openCount, message}`), `GET /passages/{id}` (no filing attached), plus `/`, `/health`, `/archil`. CORS allows `*`.
 
-Last pull: 2026-12-05, origin/main `65f653c`: fixture gained filing `fil_424b4`, passage `psg_424b4_offering` and verified metric `ipo_price` ($27.00) sourcing the actual IPO price (Koushik, a52bd19; no schema change); Roshan's shifted debt-row fix (PR #9); agents demo excludes the target's own 424B4. Earlier: `24dafef` (PRs #6–#8), `e25729e`. Roshan's modules landed (PR #5): `backend/ingest` (EDGAR resolution, filing cache, passages, verify gates), `backend/peers` (as-of-valid 424B4 comparables), `backend/valuation` (verified peer-multiple engine, sandboxed math). `backend/core` does not import them yet, so the API still serves the fixture; endpoints stay `stub` until core wires them (`USE_FIXTURES=0` path). No `shared/` or route changes.
+Gaps for unit 10: no `GET /runs/{id}` (run and its stage), no metrics list, no filings list. The frontend needs all three (header, valuation inputs, review subjects, drawer filing row). Simplest fix: ask Hide for `GET /runs/{id}` returning the full `RunBundle` (the store already holds every slice). Without it the frontend can only compose peers, valuation, diff and queue.
+
+Last pull: 2026-12-05, origin/main `0e41dc0`: Roshan's PRs #10–#12 (target CIK excluded from peer rows in any position, fixture pin read from one checksum file); backend only, no `shared/` or route changes. Earlier: `65f653c` (Koushik sourced the actual IPO price with a 424B4 `ipo_price` metric, a52bd19; PR #9), `24dafef` (PRs #6–#8), `e25729e`. Roshan's modules (PR #5): `backend/ingest`, `backend/peers`, `backend/valuation`. Correction: `backend/core/orchestrator.py` already loads them (and `backend/agents` extract/diff) via `importlib` when `USE_FIXTURES=0`; with the default `USE_FIXTURES=1` the API serves the fixture through the real routes.
 
 ## Contract Change Log
 
