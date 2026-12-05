@@ -34,7 +34,9 @@ def matching_memory(company: str, memories: list[dict]) -> dict | None:
     return None
 
 
-_COGNEE_TIMEOUT = 8
+# Cognee cloud answers in ~20s (remember and recall both run an LLM step).
+_COGNEE_TIMEOUT = 30
+_pending: set[asyncio.Task] = set()
 
 
 def _configured() -> bool:
@@ -47,7 +49,10 @@ def _configured() -> bool:
 async def _cognee_client():
     import cognee
 
-    client = await cognee.serve()
+    from backend.core.envfile import env_value
+
+    # Direct mode. With no url, serve() starts the interactive Auth0 device login.
+    client = await cognee.serve(url=env_value("COGNEE_SERVICE_URL"), api_key=env_value("COGNEE_API_KEY"))
     return cognee if client is None else client
 
 
@@ -67,7 +72,22 @@ async def _cognee_recall(company: str) -> str:
         result = await client.recall(query, datasets=["pipo-peers"])
     else:
         result = await client.search(query, datasets=["pipo-peers"])
-    return str(result) if result else ""
+    return answer_text(result)
+
+
+def answer_text(result: object) -> str:
+    """The answer text from a recall result (a list of dicts with ``text``), or a plain string."""
+    if isinstance(result, str):
+        return result.strip()
+    if isinstance(result, list):
+        texts = [str(row.get("text", "")).strip() for row in result if isinstance(row, dict)]
+        return " ".join(text for text in texts if text)
+    return ""
+
+
+def names_company(text: str, company: str) -> bool:
+    """Cognee always answers; only an answer that names the peer is a real memory."""
+    return bool(tokens(company) & tokens(text))
 
 
 async def remember_rejection(store: Store, company: str, reason: str, peer_id: str = "") -> None:
@@ -82,6 +102,14 @@ async def remember_rejection(store: Store, company: str, reason: str, peer_id: s
     )
     if not _configured():
         return
+    # Mongo already has the decision; the Cognee write runs in the background so
+    # the analyst's Reject click does not wait ~20s.
+    task = asyncio.create_task(_remember_in_background(company, reason))
+    _pending.add(task)
+    task.add_done_callback(_pending.discard)
+
+
+async def _remember_in_background(company: str, reason: str) -> None:
     try:
         await asyncio.wait_for(
             _cognee_remember(f"Rejected IPO peer {company} because {reason}"),
@@ -102,7 +130,7 @@ async def recall_rejection(store: Store, company: str) -> str:
     except Exception:
         log.warning("cognee recall failed for %s", company, exc_info=True)
         return reason
-    if not remote or remote in ("[]", "None"):
+    if not remote or not names_company(remote, company):
         return reason
     if reason and reason in remote:
         return reason

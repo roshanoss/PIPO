@@ -7,6 +7,7 @@ it imports, and a missing module falls back to the fixture for that step only.
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 import logging
 import os
@@ -195,13 +196,10 @@ async def orchestrate(run_id: str, store: Store | None = None) -> None:
             current = store.get_run(run_id) or raw
             store.save_run({**current, "cik": run.cik})
 
-    notes: dict[str, str] = {}
-    for peer in bundle.peers:
-        if peer.decision != "proposed":
-            continue
-        prior = await recall_rejection(store, peer.company)
-        if prior:
-            notes[peer.id] = prior
+    # Recalls run together: each Cognee cloud recall takes ~20s.
+    proposed = [peer for peer in bundle.peers if peer.decision == "proposed"]
+    priors = await asyncio.gather(*(recall_rejection(store, peer.company) for peer in proposed))
+    notes: dict[str, str] = {peer.id: prior for peer, prior in zip(proposed, priors) if prior}
 
     for stage, message in _STAGES:
         if stage == "valued":
