@@ -92,6 +92,30 @@ def test_wrong_filing_fails():
     assert not verify_metric(metric, [PASSAGE]).verified
 
 
+TABLE = Passage(id="psg_t", filingId="fil_1", section="Consolidated Statements of Operations",
+                text="(in millions, except per share data) Total revenue 410.9 Basic net loss per share (0.42)",
+                charStart=0, charEnd=10)
+NO_HEADER = Passage(id="psg_n", filingId="fil_1", section="Statements", text="Total revenue 410.9",
+                    charStart=0, charEnd=10)
+
+
+def test_bare_table_number_uses_declared_scale():
+    assert verify_metric(make_metric(410.9, "USD_millions", "Total revenue 410.9", "psg_t"), [TABLE]).verified
+
+
+def test_bare_table_number_wrong_scale_fails():
+    assert not verify_metric(make_metric(410.9, "USD_billions", "Total revenue 410.9", "psg_t"), [TABLE]).verified
+
+
+def test_per_share_value_in_millions_table():
+    m = make_metric(-0.42, "USD_per_share", "Basic net loss per share (0.42)", "psg_t")
+    assert verify_metric(m, [TABLE]).verified
+
+
+def test_bare_number_without_declared_scale_fails_for_scaled_unit():
+    assert not verify_metric(make_metric(410.9, "USD_millions", "Total revenue 410.9", "psg_n"), [NO_HEADER]).verified
+
+
 def test_rejected_stays_rejected():
     m = verify_metric(make_metric(412.6, "USD_millions", "$412.6 million", status="rejected"), [PASSAGE])
     assert m.verified and m.status == "rejected"

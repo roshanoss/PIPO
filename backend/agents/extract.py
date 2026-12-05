@@ -63,6 +63,7 @@ SYSTEM_PROMPT = """You extract financial metrics from SEC filing passages for an
 Rules:
 - Report every metric by calling the record_metrics tool. Call it once with all metrics you found; call it with an empty list if none are present.
 - Copy numbers exactly as printed. Never add, subtract, convert, round or infer. If a number is "$412.6 million", report value 412.6 with unit USD_millions.
+- For tables with a header like "(in millions)", report the printed number with the matching unit (e.g. USD_millions).
 - "quote" must be a verbatim, contiguous span copied from the passage text that contains the number. Keep it short (one clause).
 - "passageId" must be the id attribute of the passage the quote came from.
 - A price range "between $22.00 and $25.00" is two metrics: price_range_low and price_range_high.

@@ -36,18 +36,28 @@ _UNIT_SCALES = {
 _REL_TOL = 1e-9
 
 
-def _match_to_value(m: re.Match) -> float:
+_DECLARED_SCALE_RE = re.compile(r"\bin (thousands|millions|billions)\b", re.IGNORECASE)
+
+
+def _match_to_value(m: re.Match) -> tuple[float, bool]:
+    """(value, is_bare): is_bare is True when the number has no scale word or percent sign."""
     value = float(m.group("num").replace(",", ""))
     scale = m.group("scale")
     if scale:
         value *= _SCALE_WORDS[scale.lower()]
     negative = bool(m.group("open") or m.group("open2")) and bool(m.group("close") or m.group("close2"))
-    return -value if negative else value
+    return (-value if negative else value), not (scale or m.group("pct"))
 
 
 def parse_numbers(text: str) -> list[float]:
     """All numbers in `text` as absolute values: '$1.2 billion' -> 1.2e9, '(1,234)' -> -1234, '37%' -> 37."""
-    return [_match_to_value(m) for m in _NUMBER_RE.finditer(text)]
+    return [_match_to_value(m)[0] for m in _NUMBER_RE.finditer(text)]
+
+
+def declared_scale(text: str) -> Optional[float]:
+    """Scale a table declares for its bare numbers, e.g. '(in millions, except per share data)' -> 1e6."""
+    m = _DECLARED_SCALE_RE.search(text)
+    return _SCALE_WORDS[m.group(1).lower().rstrip("s")] if m else None
 
 
 def parse_number(text: str) -> Optional[float]:
@@ -65,14 +75,32 @@ def normalize_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def value_in_text(value: float, unit: str, text: str) -> bool:
+def _close(a: float, b: float) -> bool:
+    return math.isclose(a, b, rel_tol=_REL_TOL, abs_tol=1e-9)
+
+
+def value_in_text(value: float, unit: str, text: str, table_scale: Optional[float] = None) -> bool:
     """True if `value` (in `unit`) equals some number in `text`, comparing absolute amounts.
 
-    Signs are ignored: filings write a loss as 'net loss of $58.3 million' or '$(58.3) million',
-    and a metric may store either 58.3 or -58.3.
+    Numbers with a scale word ('$412.6 million') must match exactly after scaling. A bare number
+    ('410.9') is scaled by `table_scale` (the passage's '(in millions)' header) when one is declared,
+    and otherwise taken at face value. Signs are ignored: filings write a loss as 'net loss of
+    $58.3 million' or '$(58.3) million', and a metric may store either 58.3 or -58.3.
     """
-    target = abs(value * unit_scale(unit))
-    return any(math.isclose(abs(n), target, rel_tol=_REL_TOL, abs_tol=1e-9) for n in parse_numbers(text))
+    scale = unit_scale(unit)
+    target = abs(value * scale)
+    for m in _NUMBER_RE.finditer(text):
+        number, is_bare = _match_to_value(m)
+        number = abs(number)
+        if not is_bare:
+            if _close(number, target):
+                return True
+            continue
+        if table_scale is not None and _close(number * table_scale, target):
+            return True
+        if scale == 1.0 and _close(number, target):  # per-share, share counts, percents, plain USD
+            return True
+    return False
 
 
 def _find_passage(passage_id: str, passages: Iterable[Passage]) -> Optional[Passage]:
@@ -92,7 +120,7 @@ def check_metric(metric: Metric, passages: Iterable[Passage]) -> Optional[str]:
         return "empty quote"
     if quote not in normalize_ws(passage.text):
         return "quote not found verbatim in passage"
-    if not value_in_text(metric.value, metric.unit, quote):
+    if not value_in_text(metric.value, metric.unit, quote, declared_scale(passage.text)):
         return f"value {metric.value} {metric.unit} not found in quote"
     return None
 
