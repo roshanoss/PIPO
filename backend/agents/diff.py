@@ -187,6 +187,29 @@ def diff_from_metrics(
     return diffs, reviews
 
 
+def extract_and_diff(
+    filings: Sequence[Filing],
+    passages_by_filing: Mapping[str, Sequence[Passage]],
+    *,
+    entity: str = "",
+    run_id: str = "",
+    extractor: Optional[Extractor] = None,
+) -> tuple[list[Metric], list[DiffItem], list[ReviewItem]]:
+    """One extraction pass for the whole run: every S-1/S-1/A in parallel, then the Python diff.
+
+    Returns (metrics, diffs, reviews) so callers do not extract the same filings twice.
+    """
+    extract = extractor or extract_metrics
+    ordered = _filing_order(filings)
+    extracted = parallel_map(
+        lambda f: extract(list(passages_by_filing.get(f.id, [])), DIFF_METRICS, entity or f.cik), ordered
+    )
+    by_filing = list(zip(ordered, extracted))
+    passages = {p.id: p for ps in passages_by_filing.values() for p in ps}
+    diffs, reviews = diff_from_metrics(by_filing, passages, run_id)
+    return [m for ms in extracted for m in ms], diffs, reviews
+
+
 def diff_filings(
     filings: Sequence[Filing],
     passages_by_filing: Mapping[str, Sequence[Passage]],
@@ -200,11 +223,7 @@ def diff_filings(
     Returns 'changed' items across filings, tie-out items within each filing, and ReviewItems
     for every tie-out failure and every metric that did not verify.
     """
-    extract = extractor or extract_metrics
-    ordered = _filing_order(filings)
-    extracted = parallel_map(
-        lambda f: extract(list(passages_by_filing.get(f.id, [])), DIFF_METRICS, entity or f.cik), ordered
+    _, diffs, reviews = extract_and_diff(
+        filings, passages_by_filing, entity=entity, run_id=run_id, extractor=extractor
     )
-    by_filing = list(zip(ordered, extracted))
-    passages = {p.id: p for ps in passages_by_filing.values() for p in ps}
-    return diff_from_metrics(by_filing, passages, run_id)
+    return diffs, reviews

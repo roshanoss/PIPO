@@ -140,6 +140,22 @@ def test_unverified_metric_becomes_review_item():
     assert [(r.kind, r.refId, r.status) for r in reviews] == [("metric", "fake", "open")]
 
 
+def test_extract_and_diff_extracts_each_filing_once():
+    from agents.diff import extract_and_diff
+
+    calls = []
+
+    def counting(passages, names, entity):
+        calls.append(passages[0].filingId)
+        return planted_extractor(passages, names, entity)
+
+    metrics, diffs, reviews = extract_and_diff([S1, A1, A2], PASSAGES, run_id="r", extractor=counting)
+    assert sorted(calls) == ["a1", "a2", "s1"]
+    assert len(metrics) == len(PLANTED)
+    assert {d.kind for d in diffs} == {"changed", "tie_out_fail", "inconsistent"}
+    assert reviews and all(r.runId == "r" for r in reviews)
+
+
 def test_non_registration_forms_ignored():
     prospectus = Filing(id="final", cik="1", form="424B4", filedAt="2026-12-01", url="u")
     calls = []
