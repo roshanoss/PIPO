@@ -1,0 +1,175 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* PIPO is dark only: tokens live under :root, there is no .dark block. */
+
+:root {
+  /* Surfaces */
+  --bg-base: #090b0e;
+  --bg-surface: #0f1216;
+  --bg-elevated: #151920;
+  --bg-muted: #1c2129;
+  --bg-hover: #1a1f27;
+  --bg-selected: #212835;
+
+  /* Text */
+  --text-primary: #eceff3;
+  --text-secondary: #c3c9d2;
+  --text-muted: #8a93a1;
+  --text-faint: #5a6270;
+
+  /* Accent */
+  --accent-primary: #7cc4ff;
+  --accent-on-primary: #06121f;
+  --accent-glow: rgba(124, 196, 255, 0.35);
+
+  /* Borders */
+  --border-default: #262c36;
+  --border-subtle: #1d222a;
+  --border-focus: #7cc4ff;
+
+  /* States */
+  --state-success: #5fd39a;
+  --state-success-bg: rgba(95, 211, 154, 0.12);
+  --state-warning: #f2b65a;
+  --state-warning-bg: rgba(242, 182, 90, 0.12);
+  --state-error: #ff7a7a;
+  --state-error-bg: rgba(255, 122, 122, 0.12);
+  --state-info-bg: rgba(124, 196, 255, 0.16);
+
+  /* Data */
+  --data-positive: #5fd39a;
+  --data-negative: #ff7a7a;
+
+  /* Chart */
+  --chart-1: #7cc4ff;
+  --chart-2: #b79cff;
+  --chart-3: #6fd3c4;
+  --chart-actual: #f5d76e;
+  --chart-grid: #20262f;
+
+  /* Elevation */
+  /* Dark-theme elevation: a faint top highlight plus a deep, soft drop. */
+  --shadow-container: inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 48px -16px rgba(0, 0, 0, 0.55);
+
+  /* shadcn variables, pointed at PIPO tokens */
+  --radius: 0.75rem;
+  --background: var(--bg-base);
+  --foreground: var(--text-primary);
+  --card: var(--bg-elevated);
+  --card-foreground: var(--text-primary);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--text-primary);
+  --primary: var(--accent-primary);
+  --primary-foreground: var(--accent-on-primary);
+  --secondary: var(--bg-muted);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--bg-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--bg-muted);
+  --accent-foreground: var(--text-primary);
+  --destructive: var(--state-error);
+  --border: var(--border-default);
+  --input: var(--border-default);
+  --ring: var(--border-focus);
+  --sidebar: var(--bg-surface);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--accent-primary);
+  --sidebar-primary-foreground: var(--accent-on-primary);
+  --sidebar-accent: var(--bg-muted);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border-default);
+  --sidebar-ring: var(--border-focus);
+}
+
+@theme inline {
+  /* PIPO utilities */
+  --color-page: var(--bg-base);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--bg-muted);
+  --color-hover: var(--bg-hover);
+  --color-selected: var(--bg-selected);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-faint: var(--text-faint);
+  --color-brand: var(--accent-primary);
+  --color-on-brand: var(--accent-on-primary);
+  --color-line: var(--border-default);
+  --color-line-subtle: var(--border-subtle);
+  --color-focus: var(--border-focus);
+  --color-success: var(--state-success);
+  --color-success-bg: var(--state-success-bg);
+  --color-warning: var(--state-warning);
+  --color-warning-bg: var(--state-warning-bg);
+  --color-error: var(--state-error);
+  --color-error-bg: var(--state-error-bg);
+  --color-info-bg: var(--state-info-bg);
+  --color-positive: var(--data-positive);
+  --color-negative: var(--data-negative);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-actual: var(--chart-actual);
+  --color-chart-grid: var(--chart-grid);
+
+  --shadow-container: var(--shadow-container);
+  --shadow-glow: 0 0 24px var(--accent-glow);
+
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  /* shadcn utilities */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* --radius (12px) is rounded-xl, so lg = 8px and 2xl = 16px per ui-context.md */
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 6px);
+  --radius-lg: calc(var(--radius) - 4px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 20px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}

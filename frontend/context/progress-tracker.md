@@ -4,28 +4,34 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Planning: context files and build plan written; no code yet.
+- Build: units 01 and 02 done (with a shell polish pass). Next: unit 03.
 
 ## Current Goal
 
-- Copy `AGENTS.md` + `context/` into `pipo/frontend/`, then build unit 01.
+- Every screen rendering from the fixture; source drawer and football field first.
 
 ## Completed
 
+- Unit 01: Setup & tokens (`context/specs/01-project-setup.md`), started 2026-12-05. Implemented (Next.js 16.5, Tailwind 4.3, shadcn new-york/neutral via `shadcn@3`); build, tsc and lint pass; swatches, fonts and radii checked in the browser.
+- Unit 02: Data layer (`context/specs/02-data-layer.md`), started 2026-12-05. Implemented: `lib/schemas.ts` (Zod mirrors with compile-time contract checks), `lib/api.ts` (fixture mode + typed `ApiError`), `lib/format.ts`, `lib/queries.ts`, TanStack Query provider, `/runs/[runId]` header with a temporary debug metric list. Build, tsc and lint pass; `/runs/run_demo` and `/runs/nope` checked in the browser.
+- Shell polish (2026-12-05, Joey asked, impeccable polish): app bar, dark `shadow-container`, run header with meta row and mode/stage pills, URL-synced underline tabs (`?tab=`, default `valuation`; other tabs show a placeholder naming their unit), metrics table with source filing and `StatusBadge`, dev badge hidden. Added `frontend/PRODUCT.md` (impeccable context, derived from the context files). `ui-context.md` updated to match.
 - Six context files drafted from the official templates (2026-12-04).
 - Build plan `context/specs/00-build-plan.md` with 11 frontend units (2026-12-04).
 
 ## In Progress
 
-- None yet.
+- None.
 
 ## Next Up
 
-- Build unit 01 using `context/specs/01-project-setup.md`.
-- Then write spec 02 (workspace shell with demo data).
+- Write spec 03 (source drawer & ValueCell), then build it.
+- Then spec 04 (Valuation football field).
 
 ## Open Questions
 
+- API mode: `getRunBundle` calls `GET /runs/:id`, which is not in the endpoint map (the backend exposes per-resource routes). Unit 10 must either compose the bundle from those routes or ask Hide for a bundle endpoint.
+- Share counts are formatted as `152.4M shares`; `ui-context.md` does not define a share format. Confirm.
+- Spec 01 asks for Tailwind colors `link-underline` (`--accent-link-underline`), `info` (`--state-info`) and `chart-4`, but `ui-context.md` defines no such tokens. Left out of unit 01; add the tokens to `ui-context.md` first if they are needed.
 - Can pre-written code be brought to the hackathon? (ask in #ask-organizers)
 - Backend teammate (Joe or Daniel) and their stack.
 - Market data source for multiples.

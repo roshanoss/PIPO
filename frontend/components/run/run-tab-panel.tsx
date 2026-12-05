@@ -1,0 +1,30 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { MetricsTable } from "./metrics-table";
+import { parseRunTab, runTabs } from "./run-tabs";
+
+const upcomingUnit: Record<string, string> = {
+  progress: "Progress feed arrives in unit 09.",
+  peers: "Peer review arrives in unit 08.",
+  changes: "S-1 vs S-1/A changes arrive in unit 07.",
+  review: "Review queue and export gate arrive in unit 05.",
+};
+
+interface Props {
+  runId: string;
+}
+
+export function RunTabPanel({ runId }: Props) {
+  const tab = parseRunTab(useSearchParams().get("tab"));
+
+  if (tab === "valuation") return <MetricsTable runId={runId} />;
+
+  const label = runTabs.find((t) => t.id === tab)?.label ?? "";
+  return (
+    <div className="flex min-h-64 flex-col items-center justify-center rounded-xl border border-dashed border-line text-center">
+      <p className="text-[15px]/[22px] text-ink-secondary">{label}</p>
+      <p className="mt-1 text-[14px]/[20px] text-ink-muted">{upcomingUnit[tab]}</p>
+    </div>
+  );
+}
