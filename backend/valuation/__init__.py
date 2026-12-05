@@ -1,4 +1,4 @@
-"""PIPO valuation: pure Python peer-multiple math and schema wrapper."""
+"""PIPO valuation: pure Python peer-multiple math and its sandbox wrapper."""
 
 from __future__ import annotations
 
@@ -24,14 +24,17 @@ from .run import (  # noqa: E402,F401
     value_from_metrics,
     value_with_diagnostics,
 )
+from .sandbox import SandboxError, run_valuation  # noqa: E402,F401
 
 __all__ = [
     "InputError",
     "PeerInput",
+    "SandboxError",
     "TargetInput",
     "build_peer_inputs",
     "build_peer_set",
     "build_target_input",
+    "run_valuation",
     "try_build_target_input",
     "unsupported_valuation",
     "value",
