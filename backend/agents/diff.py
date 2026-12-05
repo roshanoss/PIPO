@@ -10,7 +10,7 @@ from typing import Callable, Iterable, Mapping, Optional, Sequence
 
 from shared.schemas import DiffItem, DiffVersion, Filing, Metric, Passage, ReviewItem
 
-from .extract import extract_metrics
+from .extract import extract_metrics, parallel_map
 from .verify import unit_scale
 
 DIFF_METRICS = [
@@ -202,6 +202,9 @@ def diff_filings(
     """
     extract = extractor or extract_metrics
     ordered = _filing_order(filings)
-    by_filing = [(f, extract(list(passages_by_filing.get(f.id, [])), DIFF_METRICS, entity or f.cik)) for f in ordered]
+    extracted = parallel_map(
+        lambda f: extract(list(passages_by_filing.get(f.id, [])), DIFF_METRICS, entity or f.cik), ordered
+    )
+    by_filing = list(zip(ordered, extracted))
     passages = {p.id: p for ps in passages_by_filing.values() for p in ps}
     return diff_from_metrics(by_filing, passages, run_id)

@@ -120,6 +120,33 @@ def test_peer_inputs(bundle):
     assert "ipo_price" in models.calls[0]["contents"]
 
 
+def test_parallel_map_keeps_order_and_runs_concurrently():
+    import threading
+    import time
+
+    from agents.extract import parallel_map
+
+    seen = set()
+
+    def slow(i):
+        seen.add(threading.get_ident())
+        time.sleep(0.05)
+        return i * 2
+
+    started = time.perf_counter()
+    assert parallel_map(slow, range(8), max_workers=8) == [i * 2 for i in range(8)]
+    assert time.perf_counter() - started < 0.3 and len(seen) > 1
+
+
+def test_concurrency_from_env(monkeypatch):
+    from agents.extract import DEFAULT_CONCURRENCY, concurrency
+
+    monkeypatch.setenv("GEMINI_CONCURRENCY", "8")
+    assert concurrency() == 8
+    monkeypatch.setenv("GEMINI_CONCURRENCY", "junk")
+    assert concurrency() == DEFAULT_CONCURRENCY
+
+
 @pytest.mark.skipif(not has_api_key(), reason="live API test needs GEMINI_API_KEY (env or .env)")
 def test_live_extraction(bundle):
     s1 = [p for p in bundle.passages if p.filingId == "fil_s1"]

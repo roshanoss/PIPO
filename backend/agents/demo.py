@@ -11,6 +11,7 @@ import argparse
 import json
 import logging
 import sys
+import time
 from collections import defaultdict
 from pathlib import Path
 from typing import Sequence
@@ -18,7 +19,7 @@ from typing import Sequence
 from shared.schemas import Filing, Metric, Passage, RunBundle, Source
 
 from .diff import DIFF_METRICS, diff_from_metrics
-from .extract import extract_metrics, extract_peer_inputs, has_api_key, model_name
+from .extract import extract_metrics, extract_peer_inputs, has_api_key, model_name, parallel_map
 from .verify import verify_metric
 
 FIXTURE = Path(__file__).resolve().parents[2] / "shared" / "fixtures" / "run_demo.json"
@@ -73,35 +74,48 @@ def print_metrics(filing: Filing, metrics: Sequence[Metric]) -> None:
         print(f"         \"{m.source.quote}\"  ({m.source.passageId})")
 
 
-def print_peer_inputs(bundle: RunBundle, grouped: dict[str, list[Passage]], live: bool) -> None:
+def peer_inputs(bundle: RunBundle, filing: Filing, grouped: dict[str, list[Passage]], live: bool) -> list[Metric]:
+    peer = next((p for p in bundle.peers if p.cik == filing.cik), None)
+    if live:
+        return extract_peer_inputs(grouped.get(filing.id, []), peer.company if peer else filing.cik)
+    pid = peer.id if peer else ""
+    return [verify_metric(m, bundle.passages) for pm in bundle.valuation.peerMultiples
+            if pm.peerId == pid for m in pm.inputs]
+
+
+def print_peer_inputs(bundle: RunBundle, results: Sequence[tuple[Filing, list[Metric]]]) -> None:
     print("\nPEER INPUTS (424B4)")
-    peers = {p.cik: p for p in bundle.peers}
-    for f in (f for f in bundle.filings if f.form == "424B4"):
-        peer = peers.get(f.cik)
-        name = peer.company if peer else f.cik
-        if live:
-            metrics = extract_peer_inputs(grouped.get(f.id, []), name)
-        else:
-            pid = peer.id if peer else ""
-            metrics = [verify_metric(m, bundle.passages) for pm in bundle.valuation.peerMultiples
-                       if pm.peerId == pid for m in pm.inputs]
+    names = {p.cik: p.company for p in bundle.peers}
+    for f, metrics in results:
         summary = ", ".join(f"{m.name}={_num(m.value)}{'' if m.verified else ' (needs_review)'}" for m in metrics)
-        print(f"  {name}: {summary or 'nothing extracted'}")
+        print(f"  {names.get(f.cik, f.cik)}: {summary or 'nothing extracted'}")
 
 
 def run(path: Path, live: bool) -> int:
+    started = time.perf_counter()
     bundle = load_bundle(path)
     grouped = passages_by_filing(bundle)
     filings = [f for f in bundle.filings if f.form in REGISTRATION_FORMS]
+    peer_filings = [f for f in bundle.filings if f.form == "424B4"]
     mode = f"LIVE ({model_name()})" if live else "OFFLINE (fixture replay, no API calls)"
     print(f"PIPO demo - {bundle.run.company} (CIK {bundle.run.cik}) - mode: {mode}")
 
+    # Every filing and peer prospectus is extracted at the same time.
+    jobs = [("filing", f) for f in filings] + [("peer", f) for f in peer_filings]
+
+    def run_job(job: tuple[str, Filing]) -> list[Metric]:
+        kind, f = job
+        if kind == "peer":
+            return peer_inputs(bundle, f, grouped, live)
+        return live_metrics(bundle, f, grouped) if live else offline_metrics(bundle, f)
+
+    results = parallel_map(run_job, jobs, max_workers=len(jobs))
+    by_filing = list(zip(filings, results[: len(filings)]))
+    peer_results = list(zip(peer_filings, results[len(filings):]))
+
     print("\nEXTRACT + VERIFY")
-    by_filing = []
-    for f in filings:
-        metrics = live_metrics(bundle, f, grouped) if live else offline_metrics(bundle, f)
+    for f, metrics in by_filing:
         print_metrics(f, metrics)
-        by_filing.append((f, metrics))
 
     diffs, reviews = diff_from_metrics(by_filing, {p.id: p for p in bundle.passages}, bundle.run.id)
     print(f"\nDIFFS ({len(diffs)})")
@@ -114,7 +128,8 @@ def run(path: Path, live: bool) -> int:
     for r in reviews:
         print(f"  - ({r.kind}) {r.refId}: {r.reason}")
 
-    print_peer_inputs(bundle, grouped, live)
+    print_peer_inputs(bundle, peer_results)
+    print(f"\nDone in {time.perf_counter() - started:.1f}s")
     return 0
 
 

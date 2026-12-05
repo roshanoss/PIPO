@@ -8,8 +8,9 @@ import json
 import logging
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Iterable, Optional, Sequence
+from typing import Any, Callable, Iterable, Optional, Sequence, TypeVar
 
 from shared.schemas import Metric, Passage, Source
 
@@ -17,9 +18,14 @@ from .verify import verify_metric
 
 log = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "gemini-4-hydrogen"
+# Benchmarked on the demo filings: flash-lite ~4.6s/batch vs hydrogen ~17s and 3.8-flash ~57s,
+# with identical verified results. Override with GEMINI_MODEL in .env.
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_CONCURRENCY = 4
 MAX_OUTPUT_TOKENS = 16000
 MAX_BATCH_CHARS = 60_000
+REQUEST_TIMEOUT_MS = 120_000
+RETRY_STATUS_CODES = [429, 500, 502, 503, 504]
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 PRIORITY_SECTION_RE = re.compile(r"summary|selected (consolidated )?financial|capitalization|the offering", re.I)
@@ -84,6 +90,27 @@ def model_name() -> str:
     return os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
 
 
+def concurrency() -> int:
+    load_env()
+    try:
+        return max(1, int(os.environ.get("GEMINI_CONCURRENCY") or DEFAULT_CONCURRENCY))
+    except ValueError:
+        return DEFAULT_CONCURRENCY
+
+
+T = TypeVar("T")
+R = TypeVar("R")
+
+
+def parallel_map(fn: Callable[[T], R], items: Sequence[T], max_workers: Optional[int] = None) -> list[R]:
+    """Run I/O-bound calls (model requests) concurrently; results keep the input order."""
+    items = list(items)
+    if len(items) <= 1:
+        return [fn(i) for i in items]
+    with ThreadPoolExecutor(max_workers=min(max_workers or concurrency(), len(items))) as pool:
+        return list(pool.map(fn, items))
+
+
 def has_api_key() -> bool:
     load_env()
     return bool(os.environ.get("GEMINI_API_KEY"))
@@ -97,8 +124,14 @@ def _client(client: Any) -> Any:
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY is not set. Add it to the .env file in the repo root.")
     from google import genai  # imported lazily so tests and the offline demo need no key
+    from google.genai import types
 
-    return genai.Client(api_key=api_key)  # explicit, so a stray GOOGLE_API_KEY can't take precedence
+    retry = types.HttpRetryOptions(attempts=4, initial_delay=1.0, max_delay=20.0,
+                                   http_status_codes=RETRY_STATUS_CODES)
+    return genai.Client(  # explicit api_key, so a stray GOOGLE_API_KEY can't take precedence
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=REQUEST_TIMEOUT_MS, retry_options=retry),
+    )
 
 
 def order_passages(passages: Iterable[Passage]) -> list[Passage]:
@@ -225,10 +258,14 @@ def extract_metrics(
     if max_batches is not None:
         batches = batches[:max_batches]
     llm = _client(client)
+    instructions = _instructions(metric_names, entity)
+
+    def run_batch(batch: Sequence[Passage]) -> list[dict]:
+        return _response_rows(_call_model(llm, f"{instructions}\n\n{_render(batch)}"))
+
     metrics: dict[str, Metric] = {}
-    for batch in batches:
-        prompt = f"{_instructions(metric_names, entity)}\n\n{_render(batch)}"
-        for row in _response_rows(_call_model(llm, prompt)):
+    for rows in parallel_map(run_batch, batches):
+        for row in rows:
             metric = _row_to_metric(row, entity, by_id)
             if metric is not None:
                 metrics.setdefault(metric.id, metric)
