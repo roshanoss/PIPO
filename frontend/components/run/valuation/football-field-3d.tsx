@@ -5,7 +5,6 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, RoundedBox, Text } from "@react-three/drei";
 import type { Group, Mesh } from "three";
 import type { Range } from "@shared/schemas";
-import { formatMetric } from "@/lib/format";
 import type { FiledRange } from "./price-points";
 
 // A cinematic 3D view of the same football field for the presentation. The
@@ -13,7 +12,6 @@ import type { FiledRange } from "./price-points";
 // open their source passages. Everything here is drawing geometry; the
 // prices come straight from the backend.
 
-const UNIT = "USD_per_share";
 const TICK_STEP = 2;
 const WORLD_WIDTH = 12;
 const ROW_GAP = 1.6;
@@ -100,7 +98,7 @@ export default function FootballField3D({ implied, filed, actual }: Props) {
   const depth = rows.length * ROW_GAP + 1;
 
   return (
-    <div className="relative h-[420px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_50%_30%,var(--scene-stripe),var(--scene-base)_75%)]">
+    <div className="relative h-[350px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_50%_30%,var(--scene-stripe),var(--scene-base)_75%)]">
       <Canvas camera={{ position: [0, 5.5, 9.5], fov: 42 }} dpr={[1, 2]}>
         <ambientLight intensity={0.35} />
         <directionalLight position={[4, 8, 6]} intensity={1.1} />
@@ -118,15 +116,6 @@ export default function FootballField3D({ implied, filed, actual }: Props) {
                 <planeGeometry args={[0.02, depth]} />
                 <meshBasicMaterial color={palette.muted} transparent opacity={0.35} />
               </mesh>
-              <Text
-                position={[0, 0.12, depth / 2 + 0.3]}
-                fontSize={0.24}
-                color={palette.muted}
-                anchorX="center"
-                anchorY="middle"
-              >
-                ${t}
-              </Text>
             </group>
           ))}
         </group>
@@ -145,7 +134,7 @@ export default function FootballField3D({ implied, filed, actual }: Props) {
         ))}
 
         {actual !== undefined && (
-          <ActualPillar x={x(actual)} depth={depth} color={palette.actual} label={formatMetric(actual, UNIT)} />
+          <ActualPillar x={x(actual)} depth={depth} color={palette.actual} />
         )}
 
         <OrbitControls
@@ -160,7 +149,7 @@ export default function FootballField3D({ implied, filed, actual }: Props) {
         />
       </Canvas>
       <p className="pointer-events-none absolute bottom-3 left-4 text-[12px]/[16px] text-white/75">
-        3D view · drag to orbit · numbers open their sources in the 2D view
+        Drag to orbit · Select a price below to open its source
       </p>
     </div>
   );
@@ -234,30 +223,12 @@ function Bar3D({
       >
         {row.label}
       </Text>
-      <Text
-        position={[from - origin, 0.85, 0]}
-        fontSize={0.25}
-        color={row.tick}
-        anchorX="center"
-        anchorY="middle"
-      >
-        {formatMetric(row.low, UNIT)}
-      </Text>
-      <Text
-        position={[to - origin, 0.85, 0]}
-        fontSize={0.25}
-        color={row.tick}
-        anchorX="center"
-        anchorY="middle"
-      >
-        {formatMetric(row.high, UNIT)}
-      </Text>
     </group>
   );
 }
 
 // The reveal: a glowing pillar of light drops onto the actual IPO price.
-function ActualPillar({ x, depth, color, label }: { x: number; depth: number; color: string; label: string }) {
+function ActualPillar({ x, depth, color }: { x: number; depth: number; color: string }) {
   const pillar = useRef<Mesh>(null);
   const started = useRef<number | null>(null);
   const height = 3.2;
@@ -288,7 +259,7 @@ function ActualPillar({ x, depth, color, label }: { x: number; depth: number; co
         outlineWidth={0.015}
         outlineColor={color}
       >
-        Actual IPO {label}
+        Actual IPO
       </Text>
     </group>
   );

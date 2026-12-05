@@ -8,19 +8,19 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Bell, Lock } from "lucide-react";
 import type { Metric, Range, ValuationMethod } from "@shared/schemas";
 import { fromMetric, ValueCell } from "@/components/shared/value-cell";
+import { CalculatedValue } from "@/components/shared/calculated-value";
 import { confetti } from "@/components/motion/confetti";
 import { canAutoplay, playChime } from "@/lib/chime";
-import { formatMetric } from "@/lib/format";
+import { formatDate, formatMetric } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
-import { FootballField } from "./football-field";
 import { PeerMultiplesTable } from "./peer-multiples-table";
-import { filedRanges } from "./price-points";
+import { filedRanges, type FiledRange } from "./price-points";
 
-// three.js only loads when the 3D view is opened, and never on the server.
+// The illustrative scene loads only on the client. Values below it open their evidence.
 const FootballField3D = dynamic(() => import("./football-field-3d"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[420px] items-center justify-center rounded-xl border border-line bg-surface text-[13px]/[18px] text-ink-muted">
+    <div className="flex h-[350px] items-center justify-center rounded-xl border border-line bg-surface text-[13px]/[18px] text-ink-muted">
       Loading 3D view…
     </div>
   ),
@@ -40,7 +40,6 @@ interface Props {
 export function ValuationPanel({ runId }: Props) {
   const pathname = usePathname();
   const { data } = useRunBundle(runId);
-  const [view, setView] = useState<"2d" | "3d">("2d");
   if (!data) return null;
 
   const { valuation } = data;
@@ -75,7 +74,6 @@ export function ValuationPanel({ runId }: Props) {
           </div>
           <div className="flex items-center gap-4">
             <Legend showActual={revealed} />
-            <ViewToggle view={view} onChange={setView} />
           </div>
         </div>
         {revealed && valuation.actualIpoPrice !== undefined && (
@@ -91,20 +89,12 @@ export function ValuationPanel({ runId }: Props) {
             )}
           />
         )}
-        {view === "3d" ? (
-          <FootballField3D
-            implied={valuation.impliedPricePerShare}
-            filed={filedRanges(data)}
-            actual={revealed ? valuation.actualIpoPrice : undefined}
-          />
-        ) : (
-          <FootballField
-            implied={valuation.impliedPricePerShare}
-            peerCount={approvedPeers}
-            filed={filedRanges(data)}
-            actual={revealed ? valuation.actualIpoPrice : undefined}
-          />
-        )}
+        <FootballField3D
+          implied={valuation.impliedPricePerShare}
+          filed={filedRanges(data)}
+          actual={revealed ? valuation.actualIpoPrice : undefined}
+        />
+        <PriceEvidence implied={valuation.impliedPricePerShare} filed={filedRanges(data)} />
         {backtest && !revealed && (
           <p className="flex items-center gap-2 text-[13px]/[18px] text-ink-muted">
             <Lock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
@@ -229,31 +219,9 @@ function RevealResult({
     <p className="text-[14px]/[20px] text-ink-secondary">
       <RevealBell runId={runId} />
       Actual IPO price {price} landed {position} the peer-implied range (
-      <span className="tabular-nums">
-        {formatMetric(implied.low, "USD_per_share")}–{formatMetric(implied.high, "USD_per_share")}
-      </span>
+      <CalculatedValue>{formatMetric(implied.low, "USD_per_share")}</CalculatedValue>–<CalculatedValue>{formatMetric(implied.high, "USD_per_share")}</CalculatedValue>
       ).
     </p>
-  );
-}
-
-function ViewToggle({ view, onChange }: { view: "2d" | "3d"; onChange: (v: "2d" | "3d") => void }) {
-  return (
-    <div role="group" aria-label="Chart view" className="inline-flex rounded-lg border border-line p-0.5">
-      {(["2d", "3d"] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={view === v}
-          onClick={() => onChange(v)}
-          className={`rounded-md px-2.5 py-1 text-[12px]/[16px] font-medium uppercase outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-focus ${
-            view === v ? "bg-selected text-ink" : "text-ink-muted hover:text-ink"
-          }`}
-        >
-          {v}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -282,6 +250,37 @@ function Legend({ showActual }: { showActual: boolean }) {
           Actual IPO price
         </span>
       )}
+    </div>
+  );
+}
+
+function PriceEvidence({ implied, filed }: { implied?: Range; filed: FiledRange[] }) {
+  return (
+    <div aria-label="Price evidence" className="grid gap-3 lg:grid-cols-3">
+      {implied && (
+        <div className="rounded-xl border border-chart-1/40 bg-chart-1/5 p-4">
+          <p className="text-[13px] font-semibold text-ink">Peer-implied estimate</p>
+          <p className="mt-1 text-[12px] text-ink-muted">Calculated from sourced peer inputs</p>
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] tabular-nums">
+            <CalculatedValue>{formatMetric(implied.low, "USD_per_share")}</CalculatedValue>
+            <span className="text-ink-muted">to</span>
+            <CalculatedValue>{formatMetric(implied.high, "USD_per_share")}</CalculatedValue>
+            <span className="text-ink-muted">Median</span>
+            <CalculatedValue>{formatMetric(implied.median, "USD_per_share")}</CalculatedValue>
+          </div>
+        </div>
+      )}
+      {filed.map((range) => (
+        <div key={range.filing.id} className="rounded-xl border border-chart-2/30 bg-chart-2/5 p-4">
+          <p className="text-[13px] font-semibold text-ink">{range.filing.form} filed range</p>
+          <p className="mt-1 text-[12px] text-ink-muted">Filed {formatDate(range.filing.filedAt)} · Click a price for its passage</p>
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[14px] tabular-nums">
+            {range.low && <ValueCell label={`${range.filing.form} price range low`} value={range.low.value} unit="USD_per_share" source={range.low.source} needsReview={range.low.needsReview} />}
+            {range.low && range.high && <span className="text-ink-muted">to</span>}
+            {range.high && <ValueCell label={`${range.filing.form} price range high`} value={range.high.value} unit="USD_per_share" source={range.high.source} needsReview={range.high.needsReview} />}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

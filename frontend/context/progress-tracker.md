@@ -12,6 +12,8 @@ Update this file after every meaningful implementation change.
 
 ## Completed
 
+- Unit 15: Valuation now shows only the 3D chart. A price evidence row directly below it keeps filed endpoints clickable and peer estimates marked as calculated. The scene has no unsourced numeric labels.
+
 - Unit 14: presentation polish across Progress, Peers, Valuation and Changes, with stronger headings, compact progress stages, distinct peer decisions and a calmer valuation frame. Both 3D scenes use a dark presentation surface with readable labels. Production build and browser layout checked at 1280×800.
 
 - Unit 13: compact workspace header, text-led navigation and a responsive Review queue with a separate export area.
