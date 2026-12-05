@@ -60,8 +60,7 @@ export function FootballField({ implied, peerCount, filed, actual }: Props) {
               style={{ left: `${pct(actual)}%` }}
             >
               <span
-                title="Source not in the run data yet"
-                className="pointer-events-auto absolute top-0 left-1/2 -translate-x-1/2 text-[12px]/[16px] font-medium whitespace-nowrap text-chart-actual tabular-nums"
+                className="absolute top-0 left-1/2 -translate-x-1/2 text-[12px]/[16px] font-medium whitespace-nowrap text-chart-actual tabular-nums"
               >
                 Actual IPO {formatMetric(actual, UNIT)}
               </span>

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Lock } from "lucide-react";
-import type { Range, ValuationMethod } from "@shared/schemas";
+import type { Metric, Range, ValuationMethod } from "@shared/schemas";
+import { fromMetric, ValueCell } from "@/components/shared/value-cell";
 import { formatMetric } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
 import { FootballField } from "./football-field";
@@ -58,7 +59,13 @@ export function ValuationPanel({ runId }: Props) {
           <Legend showActual={revealed} />
         </div>
         {revealed && valuation.actualIpoPrice !== undefined && (
-          <RevealResult actual={valuation.actualIpoPrice} implied={valuation.impliedPricePerShare} />
+          <RevealResult
+            actual={valuation.actualIpoPrice}
+            implied={valuation.impliedPricePerShare}
+            metric={data.metrics.find(
+              (m) => m.name === "ipo_price" && m.value === valuation.actualIpoPrice,
+            )}
+          />
         )}
         <FootballField
           implied={valuation.impliedPricePerShare}
@@ -102,20 +109,33 @@ export function ValuationPanel({ runId }: Props) {
 
 // Where the actual price landed against the peer-implied range: a comparison
 // of backend numbers, nothing calculated.
-function RevealResult({ actual, implied }: { actual: number; implied?: Range }) {
-  const price = formatMetric(actual, "USD_per_share");
+function RevealResult({
+  actual,
+  implied,
+  metric,
+}: {
+  actual: number;
+  implied?: Range;
+  /** The sourced `ipo_price` metric (424B4) matching the backend's actual price, if any. */
+  metric?: Metric;
+}) {
+  const price = metric ? (
+    <ValueCell {...fromMetric(metric, "Actual IPO price")} />
+  ) : (
+    <span
+      title="Source not in the run data yet"
+      className="font-medium text-chart-actual tabular-nums"
+    >
+      {formatMetric(actual, "USD_per_share")}
+    </span>
+  );
   if (!implied) {
-    return (
-      <p className="text-[14px]/[20px] text-ink-secondary">
-        Actual IPO price <span className="font-medium text-chart-actual tabular-nums">{price}</span>
-      </p>
-    );
+    return <p className="text-[14px]/[20px] text-ink-secondary">Actual IPO price {price}</p>;
   }
   const position = actual < implied.low ? "below" : actual > implied.high ? "above" : "inside";
   return (
     <p className="text-[14px]/[20px] text-ink-secondary">
-      Actual IPO price <span className="font-medium text-chart-actual tabular-nums">{price}</span>{" "}
-      landed {position} the peer-implied range (
+      Actual IPO price {price} landed {position} the peer-implied range (
       <span className="tabular-nums">
         {formatMetric(implied.low, "USD_per_share")}–{formatMetric(implied.high, "USD_per_share")}
       </span>

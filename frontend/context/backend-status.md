@@ -32,7 +32,7 @@ Deployed API URL: not yet. Railway config is on main (`railway.toml`); `.env.exa
 
 No `GET /runs/:id` bundle endpoint exists; `lib/api.ts` `getRunBundle` must compose the bundle from the per-resource routes in unit 10 (or ask Hide for one). Response shapes of the stubs are not yet checked against `shared/schemas.ts`.
 
-Last pull: 2026-12-05, origin/main `24dafef` (Roshan's valuation fixes, PRs #6–#8; no contract change). Earlier: origin/main `e25729e`. Roshan's modules landed (PR #5): `backend/ingest` (EDGAR resolution, filing cache, passages, verify gates), `backend/peers` (as-of-valid 424B4 comparables), `backend/valuation` (verified peer-multiple engine, sandboxed math). `backend/core` does not import them yet, so the API still serves the fixture; endpoints stay `stub` until core wires them (`USE_FIXTURES=0` path). No `shared/` or route changes.
+Last pull: 2026-12-05, origin/main `65f653c`: fixture gained filing `fil_424b4`, passage `psg_424b4_offering` and verified metric `ipo_price` ($27.00) sourcing the actual IPO price (Koushik, a52bd19; no schema change); Roshan's shifted debt-row fix (PR #9); agents demo excludes the target's own 424B4. Earlier: `24dafef` (PRs #6–#8), `e25729e`. Roshan's modules landed (PR #5): `backend/ingest` (EDGAR resolution, filing cache, passages, verify gates), `backend/peers` (as-of-valid 424B4 comparables), `backend/valuation` (verified peer-multiple engine, sandboxed math). `backend/core` does not import them yet, so the API still serves the fixture; endpoints stay `stub` until core wires them (`USE_FIXTURES=0` path). No `shared/` or route changes.
 
 ## Contract Change Log
 
