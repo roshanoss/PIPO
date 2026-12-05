@@ -12,6 +12,8 @@ Update this file after every meaningful implementation change.
 
 ## Completed
 
+- Unit 17: Figma Changes version cells now use per-diff positions for React keys; repeated quotes no longer create duplicate-key console errors.
+
 - Unit 16: Figma prepared run added in fixture mode, with per-run cache and a start-page example. Figma's review gate stays locked with its open items. API mode remains separate.
 
 - Unit 15: Valuation now shows only the 3D chart. A price evidence row directly below it keeps filed endpoints clickable and peer estimates marked as calculated. The scene has no unsourced numeric labels.

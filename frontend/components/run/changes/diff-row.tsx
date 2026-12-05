@@ -27,8 +27,8 @@ export function DiffRow({ diff, bundle }: Props) {
   const versions = [...diff.versions].sort((a, b) =>
     filedAt(bundle, a).localeCompare(filedAt(bundle, b)),
   );
-  const cell = (version: DiffVersion, superseded = false) => (
-    <span key={`${version.filingId}-${version.source.quote}`} className="inline-flex items-center gap-1">
+  const cell = (version: DiffVersion, index: number, superseded = false) => (
+    <span key={`${diff.id}-${index}`} className="inline-flex items-center gap-1">
       <span className="font-mono text-[12px]/[16px] whitespace-nowrap text-ink-muted">
         {filingLabel(bundle, version)}
       </span>
@@ -57,12 +57,12 @@ export function DiffRow({ diff, bundle }: Props) {
       <td className="px-3 py-2.5">
         {diff.kind === "changed" && versions.length >= 2 ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {cell(versions[0], true)}
+            {cell(versions[0], 0, true)}
             <ArrowRight className="h-4 w-4 text-ink-muted" strokeWidth={1.5} aria-label="changed to" />
-            {cell(versions[versions.length - 1])}
+            {cell(versions[versions.length - 1], versions.length - 1)}
           </span>
         ) : (
-          <span className="flex flex-col items-start gap-1">{versions.map((v) => cell(v))}</span>
+          <span className="flex flex-col items-start gap-1">{versions.map((v, index) => cell(v, index))}</span>
         )}
       </td>
       <td className="min-w-64 px-4 py-3 text-ink-secondary">{diff.note}</td>
