@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01 and 02 done (with a shell polish pass). Next: unit 03.
+- Build: units 01–03 done. Next: unit 04 (Valuation football field).
 
 ## Current Goal
 
@@ -15,6 +15,7 @@ Update this file after every meaningful implementation change.
 - Unit 01: Setup & tokens (`context/specs/01-project-setup.md`), started 2026-12-05. Implemented (Next.js 16.5, Tailwind 4.3, shadcn new-york/neutral via `shadcn@3`); build, tsc and lint pass; swatches, fonts and radii checked in the browser.
 - Unit 02: Data layer (`context/specs/02-data-layer.md`), started 2026-12-05. Implemented: `lib/schemas.ts` (Zod mirrors with compile-time contract checks), `lib/api.ts` (fixture mode + typed `ApiError`), `lib/format.ts`, `lib/queries.ts`, TanStack Query provider, `/runs/[runId]` header with a temporary debug metric list. Build, tsc and lint pass; `/runs/run_demo` and `/runs/nope` checked in the browser.
 - Shell polish (2026-12-05, Joey asked, impeccable polish): app bar, dark `shadow-container`, run header with meta row and mode/stage pills, URL-synced underline tabs (`?tab=`, default `valuation`; other tabs show a placeholder naming their unit), metrics table with source filing and `StatusBadge`, dev badge hidden. Added `frontend/PRODUCT.md` (impeccable context, derived from the context files). `ui-context.md` updated to match.
+- Unit 03: Source drawer & ValueCell (`context/specs/03-source-drawer.md`), 2026-12-05. `ValueCell` (verified / needs-review / open states) opens a non-modal 480px drawer (framer-motion slide, reduced-motion aware) that fetches the passage via `usePassage`, shows filing form, date, section and "View on SEC", and fades in the highlighted quote (or warns if the quote is not verbatim). The panel area pads right while the drawer is open so every number stays clickable. Metrics table values are ValueCells. Checked in the browser: open, swap, Escape, focus return.
 - Six context files drafted from the official templates (2026-12-04).
 - Build plan `context/specs/00-build-plan.md` with 11 frontend units (2026-12-04).
 
@@ -24,8 +25,15 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Write spec 03 (source drawer & ValueCell), then build it.
-- Then spec 04 (Valuation football field).
+Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
+
+1. Unit 04 Valuation: static SVG football field (peer-implied range, filed ranges, median ticks, actual-price line), numbers as ValueCells; no animation.
+2. Unit 05 Review queue & export gate: open count, resolve, Export blocked with the 409 reason. Fixture mode keeps mutations in the query cache.
+3. Unit 08 Peer review: cards with reason, citations, Approve / Reject.
+4. Unit 07 Changes: S-1 vs S-1/A diff table, tie-out rows.
+5. Unit 09 Setup & progress: start form with example chips; stage list.
+6. Unit 06 Reveal (minimal): queue at zero unlocks export and shows the actual IPO price line.
+7. Unit 10 API wiring, then unit 11 polish.
 
 ## Open Questions
 
@@ -41,6 +49,7 @@ Update this file after every meaningful implementation change.
 
 ## Architecture Decisions
 
+- Flow first, polish last (2026-12-05, team): a clean working end-to-end UI beats a polished partial one. Each unit ships plain and correct; motion and visual effects wait for unit 11. 3D stays out of scope until the flow and backend wiring are done.
 - Spec-driven workflow with six context files, so the AI agent builds against defined rules instead of guessing.
 - Frontend builds against `shared/fixtures/run_demo.json` first, so UI work is not blocked on the backend; `shared/schemas.ts` is the boundary.
 - Hackathon UI follows the team plan: dark theme, framer-motion, hand-built SVG football field, no 3D. A light Rogo-style version is kept outside this repo for after the hackathon.

@@ -1,11 +1,12 @@
 "use client";
 
-import { formatDate, formatMetric, formatPeriod } from "@/lib/format";
+import { formatDate, formatPeriod } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { fromMetric, ValueCell } from "@/components/shared/value-cell";
 
 // Temporary view of the fixture's extracted metrics until the Valuation
-// screen lands (unit 04). Numbers become ValueCells in unit 03.
+// screen lands (unit 04).
 
 function metricLabel(name: string): string {
   const words = name.replace(/_/g, " ");
@@ -35,7 +36,7 @@ export function MetricsTable({ runId }: Props) {
       </div>
 
       <div className="mt-4 overflow-hidden rounded-xl border border-line">
-        <table className="w-full text-[14px]/[20px]">
+        <table className="w-full text-[14px]/[20px] [&_td:not(:first-child)]:whitespace-nowrap">
           <thead className="bg-subtle text-left text-[12px]/[16px] text-ink-muted">
             <tr>
               <th scope="col" className="h-9 px-4 font-medium">Metric</th>
@@ -48,8 +49,6 @@ export function MetricsTable({ runId }: Props) {
           <tbody>
             {data.metrics.map((metric) => {
               const filing = filingsById.get(metric.source.filingId);
-              const needsReview =
-                metric.status === "needs_review" || !metric.verified;
               return (
                 <tr
                   key={metric.id}
@@ -72,12 +71,8 @@ export function MetricsTable({ runId }: Props) {
                   <td className="px-4">
                     <StatusBadge metric={metric} />
                   </td>
-                  <td
-                    className={`px-4 text-right font-medium tabular-nums text-ink ${
-                      needsReview ? "bg-warning-bg" : ""
-                    }`}
-                  >
-                    {formatMetric(metric.value, metric.unit)}
+                  <td className="px-3 text-right">
+                    <ValueCell {...fromMetric(metric, metricLabel(metric.name))} />
                   </td>
                 </tr>
               );
