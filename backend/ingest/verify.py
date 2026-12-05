@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = REPO_ROOT / "shared" / "fixtures" / "run_demo.json"
 GOLDEN_PAYLOAD = Path(__file__).resolve().parents[1] / "valuation" / "tests" / "fixtures" / "payload_golden.json"
 EXPECTED_IDENTITY = "roshanoss <214024362+roshanoss@users.noreply.github.com>"
-EXPECTED_FIXTURE_SHA = "1455f316dafe054e79c24dec9365720f3180b9a8728822f3e2860c88f1a97ef8"
+FIXTURE_CHECKSUM = Path(__file__).resolve().parents[1] / "valuation" / "tests" / "fixtures" / "fixture_checksum.json"
 ALLOWED_PREFIXES = ("backend/ingest/", "backend/peers/", "backend/valuation/")
 # The deployment image installs the root requirements; keep the four runtime
 # packages that ingest, peers and valuation import in that one list as well.
@@ -342,7 +342,8 @@ def gate_valuation(strict_fixture: bool) -> tuple[str, str]:
     from backend.valuation import math as valuation_math
 
     digest = hashlib.sha256(FIXTURE.read_bytes()).hexdigest()
-    if digest != EXPECTED_FIXTURE_SHA:
+    expected = str(json.loads(FIXTURE_CHECKSUM.read_text(encoding="utf-8")).get("sha256") or "")
+    if not expected or digest != expected:
         return FAIL, "shared/fixtures/run_demo.json changed; re-run the drift analysis before updating the pin"
 
     golden = json.loads(GOLDEN_PAYLOAD.read_text(encoding="utf-8"))
