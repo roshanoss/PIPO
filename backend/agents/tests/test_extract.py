@@ -1,32 +1,32 @@
-import os
+import json
 from types import SimpleNamespace
 
 import pytest
 
-from agents.extract import RECORD_TOOL, batch_passages, extract_metrics, extract_peer_inputs, order_passages
+from agents.extract import (
+    RESPONSE_SCHEMA, batch_passages, extract_metrics, extract_peer_inputs, has_api_key, order_passages,
+)
 from shared.schemas import Passage
 
 
-class FakeMessages:
+class FakeModels:
     def __init__(self, responses):
         self.responses = list(responses)
         self.calls = []
 
-    def create(self, **kwargs):
+    def generate_content(self, **kwargs):
         self.calls.append(kwargs)
         return self.responses.pop(0)
 
 
-def fake_client(*batches_of_rows, stop_reason="tool_use"):
-    responses = [
-        SimpleNamespace(
-            stop_reason=stop_reason,
-            content=[SimpleNamespace(type="tool_use", name=RECORD_TOOL["name"], input={"metrics": rows})],
-        )
-        for rows in batches_of_rows
-    ]
-    messages = FakeMessages(responses)
-    return SimpleNamespace(beta=SimpleNamespace(messages=messages)), messages
+def response(rows, finish_reason="STOP", text=None):
+    body = text if text is not None else json.dumps({"metrics": rows})
+    return SimpleNamespace(text=body, candidates=[SimpleNamespace(finish_reason=SimpleNamespace(name=finish_reason))])
+
+
+def fake_client(*batches_of_rows, finish_reason="STOP", text=None):
+    models = FakeModels([response(rows, finish_reason, text) for rows in batches_of_rows])
+    return SimpleNamespace(models=models), models
 
 
 def row(name, value, unit, quote, passage_id, period="FY2025"):
@@ -59,21 +59,35 @@ def test_malformed_rows_are_skipped(bundle):
     assert extract_metrics(bundle.passages[:1], ["revenue"], "Northwind", client=client) == []
 
 
-def test_refusal_returns_no_metrics(bundle):
-    client, _ = fake_client([row("revenue", 412.6, "USD_millions", "$412.6 million", "psg_s1_summary")],
-                            stop_reason="refusal")
+def test_invalid_json_returns_no_metrics(bundle):
+    client, _ = fake_client([], text="{not json")
     assert extract_metrics(bundle.passages[:1], ["revenue"], "Northwind", client=client) == []
 
 
-def test_request_shape(bundle):
-    client, messages = fake_client([])
+@pytest.mark.parametrize("reason", ["SAFETY", "RECITATION", "MAX_TOKENS"])
+def test_blocked_or_truncated_batch_returns_no_metrics(bundle, reason):
+    client, _ = fake_client([row("revenue", 412.6, "USD_millions", "$412.6 million", "psg_s1_summary")],
+                            finish_reason=reason)
+    assert extract_metrics(bundle.passages[:1], ["revenue"], "Northwind", client=client) == []
+
+
+def test_request_shape(bundle, monkeypatch):
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-test-model")
+    client, models = fake_client([])
     extract_metrics(bundle.passages[:1], [], "Northwind", client=client)
-    call = messages.calls[0]
-    assert call["model"] == "claude-sonnet-5-5"
-    assert call["tool_choice"] == {"type": "auto"}
-    assert call["tools"][0]["strict"] is True
-    assert "psg_s1_summary" in call["messages"][0]["content"]
-    assert "Choose the key metrics" in call["messages"][0]["content"]
+    call = models.calls[0]
+    assert call["model"] == "gemini-test-model"
+    assert call["config"].response_mime_type == "application/json"
+    assert call["config"].response_json_schema == RESPONSE_SCHEMA
+    assert "psg_s1_summary" in call["contents"]
+    assert "Choose the key metrics" in call["contents"]
+
+
+def test_missing_key_raises_clear_error(bundle, monkeypatch):
+    monkeypatch.setattr("agents.extract.load_env", lambda: None)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with pytest.raises(RuntimeError, match="GEMINI_API_KEY"):
+        extract_metrics(bundle.passages[:1], ["revenue"], "Northwind")
 
 
 def test_batches_priority_sections_first():
@@ -88,25 +102,25 @@ def test_batches_priority_sections_first():
 
 
 def test_one_call_per_batch(bundle):
-    client, messages = fake_client([], [], [], [], [], [], [], [], [], [])
+    client, models = fake_client(*([[]] * 10))
     extract_metrics(bundle.passages, ["revenue"], "Northwind", client=client, max_chars=300)
-    assert len(messages.calls) == len(batch_passages(order_passages(bundle.passages), 300)) > 1
+    assert len(models.calls) == len(batch_passages(order_passages(bundle.passages), 300)) > 1
 
 
 def test_peer_inputs(bundle):
     peer = [p for p in bundle.passages if p.filingId == "fil_peer_cobaltline_424b4"]
     pid = peer[0].id
-    client, messages = fake_client([
+    client, models = fake_client([
         row("ipo_price", 24.0, "USD_per_share", "The initial public offering price is $24.00 per share", pid, "IPO"),
         row("shares_outstanding_post_ipo", 210_000_000, "shares", "210,000,000 shares of our common stock", pid, "IPO"),
         row("revenue", 740.0, "USD_millions", "our total revenue was $740.0 million", pid),
     ])
     metrics = extract_peer_inputs(peer, "Cobaltline", client=client)
     assert len(metrics) == 3 and all(m.verified for m in metrics)
-    assert "ipo_price" in messages.calls[0]["messages"][0]["content"]
+    assert "ipo_price" in models.calls[0]["contents"]
 
 
-@pytest.mark.skipif(not os.environ.get("ANTHROPIC_API_KEY"), reason="live API test needs ANTHROPIC_API_KEY")
+@pytest.mark.skipif(not has_api_key(), reason="live API test needs GEMINI_API_KEY (env or .env)")
 def test_live_extraction(bundle):
     s1 = [p for p in bundle.passages if p.filingId == "fil_s1"]
     metrics = extract_metrics(s1, ["revenue", "net_loss", "shares_offered"], "Northwind Ledger, Inc.")

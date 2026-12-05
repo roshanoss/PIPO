@@ -1,11 +1,14 @@
-"""LLM extraction of filing metrics via Claude tool use. The model only reads and quotes;
-every returned Metric is checked by verify.verify_metric before it leaves this module."""
+"""LLM extraction of filing metrics via Gemini structured JSON output. The model only reads and
+quotes; every returned Metric is checked by verify.verify_metric before it leaves this module."""
 
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
+import os
 import re
+from pathlib import Path
 from typing import Any, Iterable, Optional, Sequence
 
 from shared.schemas import Metric, Passage, Source
@@ -14,10 +17,10 @@ from .verify import verify_metric
 
 log = logging.getLogger(__name__)
 
-MODEL = "claude-sonnet-5-5"
-MAX_TOKENS = 16000
+DEFAULT_MODEL = "gemini-4-hydrogen"
+MAX_OUTPUT_TOKENS = 16000
 MAX_BATCH_CHARS = 60_000
-FALLBACK_BETA = "server-side-fallback-2026-07-01"
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 PRIORITY_SECTION_RE = re.compile(r"summary|selected (consolidated )?financial|capitalization|the offering", re.I)
 
@@ -30,38 +33,31 @@ PEER_INPUT_METRICS = ["ipo_price", "shares_outstanding_post_ipo", "cash_and_equi
 
 UNITS = ["USD", "USD_thousands", "USD_millions", "USD_billions", "USD_per_share", "shares", "percent", "count"]
 
-RECORD_TOOL: dict[str, Any] = {
-    "name": "record_metrics",
-    "description": "Record financial metrics found in the passages, each with an exact supporting quote.",
-    "strict": True,
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "metrics": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "name": {"type": "string", "description": "snake_case metric name"},
-                        "value": {"type": "number", "description": "The number exactly as printed, in `unit`. No arithmetic."},
-                        "unit": {"type": "string", "enum": UNITS},
-                        "period": {"type": "string", "description": "e.g. FY2025, 9M2026, 2026-09-30, IPO"},
-                        "quote": {"type": "string", "description": "Verbatim span from the passage containing the number"},
-                        "passageId": {"type": "string"},
-                    },
-                    "required": ["name", "value", "unit", "period", "quote", "passageId"],
-                    "additionalProperties": False,
+RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "metrics": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {"type": "string", "description": "snake_case metric name"},
+                    "value": {"type": "number", "description": "The number exactly as printed, in `unit`. No arithmetic."},
+                    "unit": {"type": "string", "enum": UNITS},
+                    "period": {"type": "string", "description": "e.g. FY2025, 9M2026, 2026-09-30, IPO"},
+                    "quote": {"type": "string", "description": "Verbatim span from the passage containing the number"},
+                    "passageId": {"type": "string"},
                 },
-            }
-        },
-        "required": ["metrics"],
-        "additionalProperties": False,
+                "required": ["name", "value", "unit", "period", "quote", "passageId"],
+            },
+        }
     },
+    "required": ["metrics"],
 }
 
 SYSTEM_PROMPT = """You extract financial metrics from SEC filing passages for an IPO valuation tool.
 Rules:
-- Report every metric by calling the record_metrics tool. Call it once with all metrics you found; call it with an empty list if none are present.
+- Return JSON matching the schema: {"metrics": [...]}. Return {"metrics": []} if none are present.
 - Copy numbers exactly as printed. Never add, subtract, convert, round or infer. If a number is "$412.6 million", report value 412.6 with unit USD_millions.
 - For tables with a header like "(in millions)", report the printed number with the matching unit (e.g. USD_millions).
 - "quote" must be a verbatim, contiguous span copied from the passage text that contains the number. Keep it short (one clause).
@@ -73,12 +69,36 @@ Rules:
 - Skip anything you are not sure about rather than guessing."""
 
 
+def load_env() -> None:
+    """Load <repo>/.env into os.environ without overriding variables that are already set."""
+    try:
+        from dotenv import load_dotenv
+    except ImportError:
+        return
+    if ENV_FILE.exists():
+        load_dotenv(ENV_FILE, override=False)
+
+
+def model_name() -> str:
+    load_env()
+    return os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL
+
+
+def has_api_key() -> bool:
+    load_env()
+    return bool(os.environ.get("GEMINI_API_KEY"))
+
+
 def _client(client: Any) -> Any:
     if client is not None:
         return client
-    import anthropic  # imported lazily so tests and offline demo need no key
+    load_env()
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is not set. Add it to the .env file in the repo root.")
+    from google import genai  # imported lazily so tests and the offline demo need no key
 
-    return anthropic.Anthropic()  # reads ANTHROPIC_API_KEY (or an `ant auth login` profile)
+    return genai.Client(api_key=api_key)  # explicit, so a stray GOOGLE_API_KEY can't take precedence
 
 
 def order_passages(passages: Iterable[Passage]) -> list[Passage]:
@@ -120,38 +140,36 @@ def _instructions(metric_names: Sequence[str], entity: str) -> str:
 
 
 def _call_model(client: Any, prompt: str) -> Any:
-    request = dict(
-        model=MODEL,
-        max_tokens=MAX_TOKENS,
-        system=SYSTEM_PROMPT,
-        tools=[RECORD_TOOL],
-        tool_choice={"type": "auto"},  # forced tool_choice returns 400 on claude-sonnet-5-5
-        output_config={"effort": "medium"},
-        messages=[{"role": "user", "content": prompt}],
+    from google.genai import types
+
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT,
+        response_mime_type="application/json",
+        response_json_schema=RESPONSE_SCHEMA,
+        max_output_tokens=MAX_OUTPUT_TOKENS,
     )
-    try:
-        # Server-side refusal fallback; sent via extra_body because SDK 0.104 has no typed param.
-        return client.beta.messages.create(**request, betas=[FALLBACK_BETA], extra_body={"fallbacks": "default"})
-    except Exception as exc:  # noqa: BLE001 - only the fallback opt-in is retried
-        import anthropic
-
-        if isinstance(exc, anthropic.BadRequestError) and "fallback" in str(exc).lower():
-            log.warning("fallbacks rejected by API, retrying without: %s", exc)
-            return client.beta.messages.create(**request)
-        raise
+    return client.models.generate_content(model=model_name(), contents=prompt, config=config)
 
 
-def _tool_inputs(response: Any) -> list[dict]:
-    if getattr(response, "stop_reason", None) == "refusal":
-        log.warning("model refused extraction batch")
+def _finish_reason(response: Any) -> str:
+    candidates = getattr(response, "candidates", None) or []
+    reason = getattr(candidates[0], "finish_reason", None) if candidates else None
+    return str(getattr(reason, "name", reason) or "")
+
+
+def _response_rows(response: Any) -> list[dict]:
+    """Parse the JSON body. Blocked, truncated or malformed responses yield no rows (and a warning)."""
+    reason = _finish_reason(response)
+    if reason and reason not in ("STOP", "FINISH_REASON_UNSPECIFIED"):
+        log.warning("extraction batch finished with %s; its metrics are skipped", reason)
         return []
-    if getattr(response, "stop_reason", None) == "max_tokens":
-        log.warning("extraction batch hit max_tokens; tool input may be incomplete")
-    rows: list[dict] = []
-    for block in response.content:
-        if getattr(block, "type", None) == "tool_use" and block.name == RECORD_TOOL["name"]:
-            metrics = (block.input or {}).get("metrics", [])
-            rows.extend(m for m in metrics if isinstance(m, dict))
+    try:
+        payload = json.loads(response.text or "")
+    except (ValueError, TypeError) as exc:
+        log.warning("extraction batch returned invalid JSON: %s", exc)
+        return []
+    metrics = payload.get("metrics", []) if isinstance(payload, dict) else []
+    rows = [m for m in metrics if isinstance(m, dict)]
     if not rows:
         log.info("no metrics recorded for batch")
     return rows
@@ -183,7 +201,7 @@ def _row_to_metric(row: dict, entity: str, by_id: dict[str, Passage]) -> Optiona
             status="needs_review",
         )
     except (KeyError, TypeError, ValueError) as exc:
-        log.warning("dropping malformed tool row %r: %s", row, exc)
+        log.warning("dropping malformed row %r: %s", row, exc)
         return None
 
 
@@ -196,7 +214,7 @@ def extract_metrics(
     max_chars: int = MAX_BATCH_CHARS,
     max_batches: Optional[int] = None,
 ) -> list[Metric]:
-    """Extract metrics with Claude, then verify each one deterministically.
+    """Extract metrics with Gemini, then verify each one deterministically.
 
     Every returned Metric has gone through verify_metric: verified ones are status 'ok',
     anything whose quote or number does not check out is 'needs_review'.
@@ -210,7 +228,7 @@ def extract_metrics(
     metrics: dict[str, Metric] = {}
     for batch in batches:
         prompt = f"{_instructions(metric_names, entity)}\n\n{_render(batch)}"
-        for row in _tool_inputs(_call_model(llm, prompt)):
+        for row in _response_rows(_call_model(llm, prompt)):
             metric = _row_to_metric(row, entity, by_id)
             if metric is not None:
                 metrics.setdefault(metric.id, metric)

@@ -1,7 +1,7 @@
 """Run extract + verify + diff on the demo fixture and print a readable summary.
 
 Usage (from backend/):
-    python -m agents.demo            # live Claude extraction if ANTHROPIC_API_KEY is set, else offline
+    python -m agents.demo            # live Gemini extraction if GEMINI_API_KEY is set (env or .env), else offline
     python -m agents.demo --offline  # replay the fixture's metrics and diff quotes; no API calls
 """
 
@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -19,7 +18,7 @@ from typing import Sequence
 from shared.schemas import Filing, Metric, Passage, RunBundle, Source
 
 from .diff import DIFF_METRICS, diff_from_metrics
-from .extract import extract_metrics, extract_peer_inputs
+from .extract import extract_metrics, extract_peer_inputs, has_api_key, model_name
 from .verify import verify_metric
 
 FIXTURE = Path(__file__).resolve().parents[2] / "shared" / "fixtures" / "run_demo.json"
@@ -94,7 +93,7 @@ def run(path: Path, live: bool) -> int:
     bundle = load_bundle(path)
     grouped = passages_by_filing(bundle)
     filings = [f for f in bundle.filings if f.form in REGISTRATION_FORMS]
-    mode = "LIVE (claude-sonnet-5-5)" if live else "OFFLINE (fixture replay, no API calls)"
+    mode = f"LIVE ({model_name()})" if live else "OFFLINE (fixture replay, no API calls)"
     print(f"PIPO demo - {bundle.run.company} (CIK {bundle.run.cik}) - mode: {mode}")
 
     print("\nEXTRACT + VERIFY")
@@ -123,13 +122,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--fixture", type=Path, default=FIXTURE)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--live", action="store_true", help="call Claude (needs ANTHROPIC_API_KEY)")
+    mode.add_argument("--live", action="store_true", help="call Gemini (needs GEMINI_API_KEY in env or .env)")
     mode.add_argument("--offline", action="store_true", help="replay fixture data, no API calls")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # Windows consoles default to cp1252
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
-    live = args.live or (not args.offline and bool(os.environ.get("ANTHROPIC_API_KEY")))
+    live = args.live or (not args.offline and has_api_key())
     return run(args.fixture, live)
 
 
