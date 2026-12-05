@@ -30,6 +30,13 @@
       "url": "https://www.sec.gov/Archives/edgar/data/1999001/000199900126000011/northwind-s1a2.htm"
     },
     {
+      "id": "fil_424b4",
+      "cik": "0001999001",
+      "form": "424B4",
+      "filedAt": "2026-11-19",
+      "url": "https://www.sec.gov/Archives/edgar/data/1999001/000199900126000015/northwind-424b4.htm"
+    },
+    {
       "id": "fil_peer_cobaltline_424b4",
       "cik": "0001999101",
       "form": "424B4",
@@ -99,6 +106,14 @@
       "text": "As of September 30, 2026, we had cash and cash equivalents of $187.5 million and total debt of $40.0 million on an actual basis.",
       "charStart": 97315,
       "charEnd": 97443
+    },
+    {
+      "id": "psg_424b4_offering",
+      "filingId": "fil_424b4",
+      "section": "The Offering",
+      "text": "We are offering 18,000,000 shares of our Class A common stock. The initial public offering price is $27.00 per share. Immediately after this offering, 152,400,000 shares of our Class A and Class B common stock will be outstanding.",
+      "charStart": 39120,
+      "charEnd": 39350
     },
     {
       "id": "psg_peer_cobaltline_424b4",
@@ -257,6 +272,21 @@
         "filingId": "fil_s1a2",
         "passageId": "psg_s1a2_cap",
         "quote": "cash and cash equivalents of $187.5 million"
+      },
+      "verified": true,
+      "status": "ok"
+    },
+    {
+      "id": "met_ipo_price_424b4",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "ipo_price",
+      "value": 27.0,
+      "unit": "USD_per_share",
+      "period": "IPO",
+      "source": {
+        "filingId": "fil_424b4",
+        "passageId": "psg_424b4_offering",
+        "quote": "The initial public offering price is $27.00 per share"
       },
       "verified": true,
       "status": "ok"
