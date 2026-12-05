@@ -8,3 +8,4 @@ beautifulsoup4>=4.12
 lxml>=5.0
 archil>=0.26
 google-genai>=1.0
+cognee>=1.6

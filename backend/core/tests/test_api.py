@@ -2,20 +2,24 @@ import os
 
 os.environ["USE_FIXTURES"] = "1"
 os.environ["ARCHIL_API_KEY"] = ""
-os.environ.pop("COGNEE_API_KEY", None)
-os.environ.pop("MONGODB_URI", None)
+os.environ["COGNEE_API_KEY"] = ""
+os.environ["COGNEE_SERVICE_URL"] = ""
+os.environ["MONGODB_URI"] = ""
 
 from fastapi.testclient import TestClient
 
 from backend.core.app import app
 from backend.core.db import Store, set_store
-from backend.core.memory import remember_rejection
+from backend.core.memory import recall_rejection, remember_rejection
 
 client = TestClient(app)
 
 
 def setup_function():
     os.environ["ARCHIL_API_KEY"] = ""
+    os.environ["COGNEE_API_KEY"] = ""
+    os.environ["COGNEE_SERVICE_URL"] = ""
+    os.environ["MONGODB_URI"] = ""
     set_store(Store())
 
 
@@ -51,6 +55,20 @@ def test_export_stays_blocked_until_the_queue_is_empty():
     audit = get_audit(run_id)
     assert audit
     assert all(row["when"] and row["who"] for row in audit)
+
+
+def test_cognee_without_a_service_url_stays_on_local_notes():
+    import asyncio
+    import time
+
+    os.environ["COGNEE_API_KEY"] = "key-test"
+    os.environ["COGNEE_SERVICE_URL"] = ""
+    store = set_and_get()
+    started = time.perf_counter()
+    asyncio.run(remember_rejection(store, "Quillmark Payments, Inc.", "payments processor"))
+    reason = asyncio.run(recall_rejection(store, "Quillmark Payments, Inc."))
+    assert reason == "payments processor"
+    assert time.perf_counter() - started < 2
 
 
 def test_rejected_peer_is_preflagged_on_the_next_run():
