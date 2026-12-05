@@ -6,7 +6,18 @@ import { Circle, CircleCheck } from "lucide-react";
 import type { RunBundle, Stage } from "@shared/schemas";
 import { formatDate } from "@/lib/format";
 import { useRunBundle } from "@/lib/queries";
+import dynamic from "next/dynamic";
 import { TextShimmer } from "@/components/motion/text-shimmer";
+
+// three.js loads only on the client, after the stage list.
+const AgentField3D = dynamic(() => import("./agent-field-3d"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-[380px] items-center justify-center rounded-xl border border-line bg-surface text-[13px]/[18px] text-ink-muted">
+      Loading the field…
+    </div>
+  ),
+});
 
 const stages: { id: Stage; label: string }[] = [
   { id: "created", label: "Created" },
@@ -74,7 +85,7 @@ export function ProgressPanel({ runId }: Props) {
   const openCount = data.reviewItems.filter((i) => i.status === "open").length;
 
   return (
-    <section aria-labelledby="progress-title" className="max-w-2xl space-y-4">
+    <section aria-labelledby="progress-title" className="space-y-4">
       <div className="flex items-baseline gap-3">
         <h2 id="progress-title" className="text-[18px]/[26px] font-medium text-ink">
           Progress
@@ -82,7 +93,9 @@ export function ProgressPanel({ runId }: Props) {
         <span className="text-[14px]/[20px] text-ink-muted">{stages[current]?.label}</span>
       </div>
 
-      <ol className="space-y-1">
+      <AgentField3D stage={data.run.stage} runId={runId} />
+
+      <ol className="max-w-2xl space-y-1">
         {stages.map((stage, index) => {
           const state = index < current ? "done" : index === current ? "active" : "pending";
           return (
