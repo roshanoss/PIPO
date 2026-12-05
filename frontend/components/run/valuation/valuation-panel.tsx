@@ -63,7 +63,10 @@ export function ValuationPanel({ runId }: Props) {
             actual={valuation.actualIpoPrice}
             implied={valuation.impliedPricePerShare}
             metric={data.metrics.find(
-              (m) => m.name === "ipo_price" && m.value === valuation.actualIpoPrice,
+              (m) =>
+                m.name === "ipo_price" &&
+                m.entity === data.run.company &&
+                m.value === valuation.actualIpoPrice,
             )}
           />
         )}

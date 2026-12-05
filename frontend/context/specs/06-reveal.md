@@ -13,7 +13,7 @@ In backtest mode, once the review queue is empty, the actual IPO price (`valuati
   - A vertical dashed 2px `chart-actual` line spanning all chart rows at the price; a label at the top: "Actual IPO $27.00" (`text-chart-actual`, 12/16, medium).
   - Legend gains "Actual IPO price" (dashed swatch).
   - A result line above the chart (14/20): "Actual IPO price $27.00 landed inside the peer-implied range ($18.44–$27.34)" (or "above" / "below"). A comparison of backend numbers only; nothing is calculated.
-  - In the result line the price is a ValueCell for the `ipo_price` metric whose value equals `actualIpoPrice` (424B4, added by Koushik in a52bd19). If none exists it falls back to plain text with `title="Source not in the run data yet"`.
+  - In the result line the price is a ValueCell for the metric with `name === "ipo_price"` and `entity === run.company` (team rule; peers have `ipo_price` metrics too), used only if its value equals `actualIpoPrice` (424B4, added by Koushik in a52bd19). If none exists it falls back to plain text with `title="Source not in the run data yet"`.
 - Live mode: nothing is shown.
 - Review tab export bar, when the queue is clear in backtest mode: a "See the reveal" link to the Valuation tab.
 
