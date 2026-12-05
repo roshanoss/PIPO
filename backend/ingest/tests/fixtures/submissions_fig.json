@@ -1,0 +1,32 @@
+{
+  "cik": "1579878",
+  "name": "Figma, Inc.",
+  "tickers": ["FIG"],
+  "sic": "7372",
+  "sicDescription": "Services-Prepackaged Software",
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [{"formerName": "Figma Design, Inc."}],
+  "filings": {
+    "recent": {
+      "accessionNumber": [
+        "0001628280-25-033742",
+        "0001628280-25-035381",
+        "0001628280-25-036090",
+        "0001628280-25-037014",
+        "0001628280-25-000001"
+      ],
+      "filingDate": ["2025-07-01", "2025-07-21", "2025-07-28", "2025-07-31", "2025-06-01"],
+      "form": ["S-1", "S-1/A", "S-1/A", "424B4", "10-K"],
+      "primaryDocument": [
+        "figma-sx1.htm",
+        "figma-sx1a.htm",
+        "figmas-1a2.htm",
+        "figma424b4.htm",
+        "figma10k.htm"
+      ],
+      "primaryDocDescription": ["S-1", "S-1/A", "S-1/A", "424B4", "10-K"]
+    },
+    "files": []
+  }
+}
