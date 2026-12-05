@@ -126,6 +126,16 @@ Each stage is emitted on `GET /runs/{run_id}/events` for the progress screen.
 
 A person approves or rejects a peer at `POST /peers/{peer_id}/decision`, and resolves a review item at `POST /queue/{item_id}/resolve`. `GET /passages/{passage_id}` is what the source drawer opens.
 
+## Partners
+
+**MongoDB Atlas** is the system of record. It stores runs, filings, passages, metrics, peers, valuations, changes, review items, and the audit log, so every number links back to the exact passage it came from.
+
+**You.com** searches the web during peer discovery. Those citations sit next to each peer's SEC filing, so an analyst can see why that company is a fair comparison.
+
+**Cognee** is the analyst's memory. When someone rejects a peer, the reason is saved. The next run recalls it and flags that peer before anyone spends time on it.
+
+**Archil** runs the valuation math in an isolated microVM when `VALUATION_SANDBOX=archil`. The same program runs either way, so the arithmetic stays in code and out of the model.
+
 ## Technical specifications
 
 | Piece | Choice |
