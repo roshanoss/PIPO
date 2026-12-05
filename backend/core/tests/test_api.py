@@ -1,0 +1,93 @@
+import os
+
+os.environ["USE_FIXTURES"] = "1"
+os.environ.pop("COGNEE_API_KEY", None)
+os.environ.pop("MONGODB_URI", None)
+
+from fastapi.testclient import TestClient
+
+from backend.core.app import app
+from backend.core.db import Store, set_store
+from backend.core.memory import remember_rejection
+
+client = TestClient(app)
+
+
+def setup_function():
+    set_store(Store())
+
+
+def _start() -> str:
+    response = client.post("/runs", json={"company": "Northwind Ledger, Inc.", "asOf": "2026-11-20", "mode": "backtest"})
+    assert response.status_code == 200, response.text
+    return response.json()["id"]
+
+
+def test_export_stays_blocked_until_the_queue_is_empty():
+    run_id = _start()
+    queue = client.get(f"/runs/{run_id}/queue")
+    assert queue.status_code == 200
+    open_items = [row for row in queue.json() if row["status"] == "open"]
+    assert len(open_items) == 5
+
+    blocked = client.post(f"/runs/{run_id}/export")
+    assert blocked.status_code == 409
+    assert blocked.json()["detail"]["openCount"] == 5
+
+    for item in open_items:
+        resolved = client.post(f"/queue/{item['id']}/resolve", json={"resolvedBy": "hide"})
+        assert resolved.status_code == 200
+        assert resolved.json()["resolvedAt"]
+
+    ready = client.get(f"/runs/{run_id}/events")
+    assert "export_ready" in ready.text
+
+    exported = client.post(f"/runs/{run_id}/export")
+    assert exported.status_code == 200
+    assert exported.json()["stage"] == "exported"
+
+    audit = get_audit(run_id)
+    assert audit
+    assert all(row["when"] and row["who"] for row in audit)
+
+
+def test_rejected_peer_is_preflagged_on_the_next_run():
+    import asyncio
+
+    asyncio.run(remember_rejection(set_and_get(), "Quillmark Payments, Inc.", "payments processor, not a software peer"))
+    run_id = _start()
+    queue = client.get(f"/runs/{run_id}/queue").json()
+    peer_items = [row for row in queue if row["kind"] == "peer" and row["status"] == "open"]
+    assert len(peer_items) == 1
+    assert "payments processor, not a software peer" in peer_items[0]["reason"]
+
+
+def test_passage_returns_the_quoted_source():
+    run_id = _start()
+    valuation = client.get(f"/runs/{run_id}/valuation")
+    assert valuation.status_code == 200
+    assert valuation.json()["method"] == "ev_revenue"
+    peers = client.get(f"/runs/{run_id}/peers").json()
+    assert len(peers) == 5
+    passage_id = None
+    for peer in peers:
+        if peer["decision"] == "proposed":
+            decided = client.post(f"/peers/{peer['id']}/decision", json={"decision": "approved", "resolvedBy": "hide"})
+            assert decided.status_code == 200
+    diffs = client.get(f"/runs/{run_id}/diff").json()
+    assert diffs
+    passage_id = diffs[0]["versions"][0]["source"]["passageId"]
+    passage = client.get(f"/passages/{passage_id}")
+    assert passage.status_code == 200
+    quote = diffs[0]["versions"][0]["source"]["quote"]
+    assert quote in passage.json()["text"]
+
+
+def set_and_get():
+    from backend.core.db import get_store
+
+    return get_store()
+
+
+def get_audit(run_id: str):
+    return set_and_get().list_audit(run_id)
