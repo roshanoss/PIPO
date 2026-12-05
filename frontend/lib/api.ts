@@ -135,6 +135,41 @@ export async function getRunBundle(runId: string): Promise<RunBundle> {
   return request(`/runs/${encodeURIComponent(runId)}`, RunBundleSchema);
 }
 
+const RunEventSchema = z.object({
+  id: z.string(), runId: z.string(), stage: StageSchema,
+  message: z.string(), at: z.string(),
+});
+
+export function subscribeRun(runId: string, receive: (message: string) => void, refresh: () => void) {
+  if (!API_URL) return;
+  const seen = new Set<string>();
+  let source: EventSource;
+  let retry: ReturnType<typeof setTimeout>;
+  function connect() {
+    source = new EventSource(`${API_URL}/runs/${encodeURIComponent(runId)}/events`);
+    let terminal = false;
+    source.onmessage = ({ data }) => {
+      let raw: unknown;
+      try { raw = JSON.parse(data); } catch { return; }
+      const parsed = RunEventSchema.safeParse(raw);
+      if (!parsed.success || parsed.data.runId !== runId) return;
+      const event = parsed.data;
+      terminal = ["review", "export_ready", "exported"].includes(event.stage);
+      if (seen.has(event.id)) return;
+      seen.add(event.id);
+      receive(event.message);
+      refresh();
+    };
+    source.addEventListener("done", () => {
+      source.close();
+      refresh();
+      if (!terminal) retry = setTimeout(connect, 1500);
+    });
+  }
+  connect();
+  return () => { clearTimeout(retry); source.close(); };
+}
+
 export async function getPassage(passageId: string): Promise<Passage> {
   if (isFixtureMode) {
     const passage = loadFixture().passages.find((p) => p.id === passageId);

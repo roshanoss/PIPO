@@ -2,9 +2,11 @@
 
 import { CircleAlert, History, Radio } from "lucide-react";
 import type { Stage } from "@shared/schemas";
-import { ApiError } from "@/lib/api";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ApiError, subscribeRun } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import { useRunBundle } from "@/lib/queries";
+import { runQueryKey, useRunBundle } from "@/lib/queries";
 
 const stageLabels: Record<Stage, string> = {
   created: "Created",
@@ -24,7 +26,16 @@ interface Props {
 
 export function RunHeader({ runId }: Props) {
   const { data, error, isPending } = useRunBundle(runId);
+  const client = useQueryClient();
+  const [latest, setLatest] = useState<{ runId: string; message: string }>();
+  useEffect(() => subscribeRun(runId,
+    (message) => setLatest({ runId, message }),
+    () => { void client.invalidateQueries({ queryKey: runQueryKey(runId) }); },
+  ), [client, runId]);
 
+  if (!data && (error instanceof ApiError && error.message === "run not ready" || isPending && latest?.runId === runId)) {
+    return <p role="status" className="px-8 pt-8 pb-6 text-ink-secondary">{latest?.runId === runId ? latest.message : "Preparing run…"}</p>;
+  }
   if (isPending) return <RunHeaderSkeleton />;
   if (error) return <RunError error={error} />;
 

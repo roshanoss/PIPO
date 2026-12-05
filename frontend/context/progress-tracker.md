@@ -4,13 +4,15 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01–09 done; unit 11 motion pass and production 3D cleanup done. Unit 10 (API wiring) has its `GET /runs/{id}` bundle endpoint and is blocked only on the deployed Railway URL.
+- Units 01–11 implemented. Keep the demo in fixture mode. Unit 10 awaits deployed integration testing.
 
 ## Current Goal
 
 - Every screen rendering from the fixture; source drawer and football field first.
 
 ## Completed
+
+- Unit 10 frontend wiring: the existing bundle GET is joined by a run-scoped SSE subscription with event validation, replay deduplication and cache refresh. Fixture mode skips the connection. Railway verification remains pending.
 
 - Unit 11 production correction, 2026-12-05: replaced all drei `Html` labels in both 3D views with in-canvas `Text`. This removes the React `removeChild` errors reproduced when unmounting the canvases in an optimized build. Re-ran the full 1280×800 demo flow; both 3D views render cleanly, source drawer and export/reveal work, lint and production build pass, and the production console has no errors (React Three Fiber still logs its upstream `THREE.Clock` deprecation warning).
 - Unit 01: Setup & tokens (`context/specs/01-project-setup.md`), started 2026-12-05. Implemented (Next.js 16.5, Tailwind 4.3, shadcn new-york/neutral via `shadcn@3`); build, tsc and lint pass; swatches, fonts and radii checked in the browser.
@@ -37,8 +39,8 @@ Update this file after every meaningful implementation change.
 
 Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
 
-1. Unit 10 API wiring: `GET /runs/{id}` (full RunBundle) shipped at `e3ce7f8`; needs the Railway URL, then SSE wiring and a live end-to-end check.
-2. Unit 11 rest: walk the demo script for the video (states, spacing, timing); progress-feed orb if time.
+1. When the Railway URL is available, test API mode separately from the fixture demo.
+2. Production fixture rehearsal at 1280×800 passed through both chart views, both resolutions, export and the $27.00 reveal with its 424B4 source. No console errors. TypeScript, lint, build and simulated SSE checks passed.
 
 ## Open Questions
 
