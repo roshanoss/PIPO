@@ -6,7 +6,9 @@ import type {
   Peer,
   PeerDecision,
   ReviewItem,
+  Run,
   RunBundle,
+  RunMode,
   Stage,
 } from "@shared/schemas";
 import fixture from "@shared/fixtures/run_demo.json";
@@ -15,6 +17,7 @@ import {
   PeerSchema,
   ReviewItemSchema,
   RunBundleSchema,
+  RunSchema,
   StageSchema,
 } from "@/lib/schemas";
 
@@ -238,4 +241,18 @@ export async function decidePeer(
     }),
   );
   return updated;
+}
+
+export interface CreateRunInput {
+  company: string;
+  asOf: string;
+  mode: RunMode;
+}
+
+export async function createRun(input: CreateRunInput): Promise<Run> {
+  if (!isFixtureMode) {
+    return request("/runs", RunSchema, { method: "POST", body: input });
+  }
+  // Fixture mode has one run; every start opens it.
+  return loadFixture().run;
 }

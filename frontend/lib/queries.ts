@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PeerDecision } from "@shared/schemas";
 import {
+  createRun,
   decidePeer,
   exportRun,
   getPassage,
@@ -62,4 +63,8 @@ export function useDecidePeer(runId: string) {
       decidePeer(peerId, decision, reason),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: runQueryKey(runId) }),
   });
+}
+
+export function useCreateRun() {
+  return useMutation({ mutationFn: createRun });
 }
