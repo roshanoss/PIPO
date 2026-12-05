@@ -245,6 +245,9 @@ def run(company: str, limit: int, as_of: Optional[str], refresh: bool) -> int:
         return 1
 
     log("3/4 extracting peer metrics")
+    if len(peers["peers"]) != len(peers["filings"]):
+        log("peer discovery returned mismatched peer and filing counts")
+        return 2
     metrics_by_peer: dict[str, list] = {}
     peer_report: list[dict[str, Any]] = []
     for peer, filing in zip(peers["peers"], peers["filings"]):

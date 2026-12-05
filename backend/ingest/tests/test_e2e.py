@@ -1,6 +1,8 @@
 from types import SimpleNamespace
 
+from backend.ingest import e2e
 from backend.ingest.e2e import _latest_balance_date
+from backend.valuation.tests.helpers import metric
 
 
 def test_latest_balance_date_uses_the_newest_iso_period():
@@ -15,3 +17,31 @@ def test_latest_balance_date_uses_the_newest_iso_period():
 
 def test_latest_balance_date_is_none_without_an_iso_period():
     assert _latest_balance_date([SimpleNamespace(period="FY2025"), SimpleNamespace(period=None)]) is None
+
+
+def test_target_latest_inputs_repairs_latest_cash_and_debt(monkeypatch):
+    old_metrics = [
+        metric("cash_and_equivalents", 487.0, "USD_millions", "2024-12-31"),
+        metric("total_debt", 10.0, "USD_millions", "2024-12-31"),
+        metric("cash_and_equivalents", 0.0, "USD_millions", "2025-03-31", verified=False),
+    ]
+    chunks = [
+        SimpleNamespace(
+            id="p1",
+            charStart=0,
+            text="Cash and cash equivalents of $618.6 million. Total debt $330.5 million.",
+        )
+    ]
+    calls = []
+
+    def fake_extract(selected, names, entity, client=None):
+        calls.append(names)
+        value = 618.6 if names[0] == "cash_and_equivalents" else 330.526
+        return [metric(names[0], value, "USD_millions", "2025-03-31")]
+
+    monkeypatch.setattr(e2e, "extract_metrics", fake_extract)
+    repaired = e2e._target_latest_inputs(None, chunks, "Target", old_metrics)
+    latest = {(m.name, m.period): m.value for m in repaired}
+    assert calls == [["cash_and_equivalents"], ["total_debt"]]
+    assert latest[("cash_and_equivalents", "2025-03-31")] == 618.6
+    assert latest[("total_debt", "2025-03-31")] == 330.526

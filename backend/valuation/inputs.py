@@ -135,7 +135,9 @@ def _pick(
     if not candidates:
         return None
 
-    def rank(metric: Metric) -> tuple[int, tuple[int, int, int], str]:
+    def rank(
+        metric: Metric,
+    ) -> tuple[tuple[int, int, int] | int, tuple[int, int, int] | int, str]:
         period = metric.period or ""
         preference = 0
         if prefer == "ipo" and period.upper() == "IPO":
