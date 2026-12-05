@@ -1,0 +1,609 @@
+{
+  "run": {
+    "id": "run_demo",
+    "company": "Northwind Ledger, Inc.",
+    "cik": "0001999001",
+    "asOf": "2026-11-20",
+    "mode": "backtest",
+    "stage": "review"
+  },
+  "filings": [
+    {
+      "id": "fil_s1",
+      "cik": "0001999001",
+      "form": "S-1",
+      "filedAt": "2026-09-15",
+      "url": "https://www.sec.gov/Archives/edgar/data/1999001/000199900126000003/northwind-s1.htm"
+    },
+    {
+      "id": "fil_s1a1",
+      "cik": "0001999001",
+      "form": "S-1/A",
+      "filedAt": "2026-10-20",
+      "url": "https://www.sec.gov/Archives/edgar/data/1999001/000199900126000007/northwind-s1a1.htm"
+    },
+    {
+      "id": "fil_s1a2",
+      "cik": "0001999001",
+      "form": "S-1/A",
+      "filedAt": "2026-11-10",
+      "url": "https://www.sec.gov/Archives/edgar/data/1999001/000199900126000011/northwind-s1a2.htm"
+    },
+    {
+      "id": "fil_peer_cobaltline_424b4",
+      "cik": "0001999101",
+      "form": "424B4",
+      "filedAt": "2026-03-12",
+      "url": "https://www.sec.gov/Archives/edgar/data/1999101/000199910126000005/cobaltline-424b4.htm"
+    },
+    {
+      "id": "fil_peer_harborview_424b4",
+      "cik": "0001999102",
+      "form": "424B4",
+      "filedAt": "2026-05-07",
+      "url": "https://www.sec.gov/Archives/edgar/data/1999102/000199910226000005/harborview-424b4.htm"
+    },
+    {
+      "id": "fil_peer_tessellate_424b4",
+      "cik": "0001999103",
+      "form": "424B4",
+      "filedAt": "2026-06-18",
+      "url": "https://www.sec.gov/Archives/edgar/data/1999103/000199910326000005/tessellate-424b4.htm"
+    }
+  ],
+  "passages": [
+    {
+      "id": "psg_s1_summary",
+      "filingId": "fil_s1",
+      "section": "Prospectus Summary — Summary Consolidated Financial Data",
+      "text": "For the year ended December 31, 2025, our total revenue was $412.6 million, compared to $301.2 million for the year ended December 31, 2024, representing year-over-year growth of 37%. We incurred a net loss of $58.3 million for the year ended December 31, 2025, compared to a net loss of $72.9 million for the year ended December 31, 2024.",
+      "charStart": 41220,
+      "charEnd": 41559
+    },
+    {
+      "id": "psg_s1_offering",
+      "filingId": "fil_s1",
+      "section": "The Offering",
+      "text": "We are offering 18,000,000 shares of our Class A common stock. We currently estimate that the initial public offering price will be between $22.00 and $25.00 per share. Immediately after this offering, 152,400,000 shares of our Class A and Class B common stock will be outstanding.",
+      "charStart": 38905,
+      "charEnd": 39186
+    },
+    {
+      "id": "psg_s1a1_summary",
+      "filingId": "fil_s1a1",
+      "section": "Prospectus Summary — Summary Consolidated Financial Data",
+      "text": "For the year ended December 31, 2025, our total revenue was $412.6 million and our net loss was $58.3 million. For the nine months ended September 30, 2026, our total revenue was $356.9 million.",
+      "charStart": 42010,
+      "charEnd": 42204
+    },
+    {
+      "id": "psg_s1a1_mdna",
+      "filingId": "fil_s1a1",
+      "section": "Management's Discussion and Analysis — Results of Operations",
+      "text": "Subscription revenue was $371.4 million and professional services revenue was $43.9 million for the year ended December 31, 2025. Net loss for the year ended December 31, 2025 was $61.0 million, primarily reflecting stock-based compensation expense of $44.2 million.",
+      "charStart": 118442,
+      "charEnd": 118708
+    },
+    {
+      "id": "psg_s1a2_offering",
+      "filingId": "fil_s1a2",
+      "section": "The Offering",
+      "text": "We are offering 18,000,000 shares of our Class A common stock. We currently estimate that the initial public offering price will be between $26.00 and $28.00 per share. Immediately after this offering, 152,400,000 shares of our Class A and Class B common stock will be outstanding.",
+      "charStart": 39120,
+      "charEnd": 39401
+    },
+    {
+      "id": "psg_s1a2_cap",
+      "filingId": "fil_s1a2",
+      "section": "Capitalization",
+      "text": "As of September 30, 2026, we had cash and cash equivalents of $187.5 million and total debt of $40.0 million on an actual basis.",
+      "charStart": 97315,
+      "charEnd": 97443
+    },
+    {
+      "id": "psg_peer_cobaltline_424b4",
+      "filingId": "fil_peer_cobaltline_424b4",
+      "section": "Prospectus Summary",
+      "text": "The initial public offering price is $24.00 per share. Immediately after this offering, 210,000,000 shares of our common stock will be outstanding. For the year ended December 31, 2025, our total revenue was $740.0 million.",
+      "charStart": 22480,
+      "charEnd": 22703
+    },
+    {
+      "id": "psg_peer_harborview_424b4",
+      "filingId": "fil_peer_harborview_424b4",
+      "section": "Prospectus Summary",
+      "text": "The initial public offering price is $31.00 per share. Immediately after this offering, 145,000,000 shares of our common stock will be outstanding. For the year ended December 31, 2025, our total revenue was $535.0 million.",
+      "charStart": 22480,
+      "charEnd": 22703
+    },
+    {
+      "id": "psg_peer_tessellate_424b4",
+      "filingId": "fil_peer_tessellate_424b4",
+      "section": "Prospectus Summary",
+      "text": "The initial public offering price is $19.50 per share. Immediately after this offering, 260,000,000 shares of our common stock will be outstanding. For the year ended December 31, 2025, our total revenue was $502.0 million.",
+      "charStart": 22480,
+      "charEnd": 22703
+    }
+  ],
+  "metrics": [
+    {
+      "id": "met_revenue_fy25",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "revenue",
+      "value": 412.6,
+      "unit": "USD_millions",
+      "period": "FY2025",
+      "source": {
+        "filingId": "fil_s1",
+        "passageId": "psg_s1_summary",
+        "quote": "our total revenue was $412.6 million"
+      },
+      "verified": true,
+      "status": "approved"
+    },
+    {
+      "id": "met_net_loss_fy25",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "net_loss",
+      "value": 58.3,
+      "unit": "USD_millions",
+      "period": "FY2025",
+      "source": {
+        "filingId": "fil_s1",
+        "passageId": "psg_s1_summary",
+        "quote": "We incurred a net loss of $58.3 million for the year ended December 31, 2025"
+      },
+      "verified": true,
+      "status": "ok"
+    },
+    {
+      "id": "met_shares_offered",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "shares_offered",
+      "value": 18000000,
+      "unit": "shares",
+      "period": "IPO",
+      "source": {
+        "filingId": "fil_s1",
+        "passageId": "psg_s1_offering",
+        "quote": "We are offering 18,000,000 shares of our Class A common stock"
+      },
+      "verified": true,
+      "status": "ok"
+    },
+    {
+      "id": "met_price_low_s1",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "price_range_low",
+      "value": 22.0,
+      "unit": "USD_per_share",
+      "period": "IPO",
+      "source": {
+        "filingId": "fil_s1",
+        "passageId": "psg_s1_offering",
+        "quote": "between $22.00 and $25.00 per share"
+      },
+      "verified": true,
+      "status": "ok"
+    },
+    {
+      "id": "met_price_high_s1",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "price_range_high",
+      "value": 25.0,
+      "unit": "USD_per_share",
+      "period": "IPO",
+      "source": {
+        "filingId": "fil_s1",
+        "passageId": "psg_s1_offering",
+        "quote": "between $22.00 and $25.00 per share"
+      },
+      "verified": true,
+      "status": "ok"
+    },
+    {
+      "id": "met_net_loss_fy25_mdna",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "net_loss",
+      "value": 61.0,
+      "unit": "USD_millions",
+      "period": "FY2025",
+      "source": {
+        "filingId": "fil_s1a1",
+        "passageId": "psg_s1a1_mdna",
+        "quote": "Net loss for the year ended December 31, 2025 was $61.0 million"
+      },
+      "verified": false,
+      "status": "needs_review"
+    },
+    {
+      "id": "met_shares_outstanding_post",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "shares_outstanding_post_ipo",
+      "value": 152400000,
+      "unit": "shares",
+      "period": "IPO",
+      "source": {
+        "filingId": "fil_s1a2",
+        "passageId": "psg_s1a2_offering",
+        "quote": "152,400,000 shares of our Class A and Class B common stock will be outstanding"
+      },
+      "verified": true,
+      "status": "ok"
+    },
+    {
+      "id": "met_cash_q3_26",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "cash_and_equivalents",
+      "value": 187.5,
+      "unit": "USD_millions",
+      "period": "2026-09-30",
+      "source": {
+        "filingId": "fil_s1a2",
+        "passageId": "psg_s1a2_cap",
+        "quote": "cash and cash equivalents of $187.5 million"
+      },
+      "verified": true,
+      "status": "ok"
+    }
+  ],
+  "peers": [
+    {
+      "id": "peer_cobaltline",
+      "company": "Cobaltline Software, Inc.",
+      "cik": "0001999101",
+      "ipoDate": "2026-03-12",
+      "reason": "Vertical SaaS for finance teams; >85% subscription revenue; IPO within 12 months of as-of date.",
+      "citations": [
+        {
+          "title": "Cobaltline Software, Inc. — Form 424B4 prospectus",
+          "url": "https://www.sec.gov/Archives/edgar/data/1999101/000199910126000005/cobaltline-424b4.htm"
+        }
+      ],
+      "decision": "approved"
+    },
+    {
+      "id": "peer_harborview",
+      "company": "Harborview Data Corp.",
+      "cik": "0001999102",
+      "ipoDate": "2026-05-07",
+      "reason": "Mid-market data infrastructure; similar revenue scale ($535M) and growth profile.",
+      "citations": [
+        {
+          "title": "Harborview Data Corp. — Form 424B4 prospectus",
+          "url": "https://www.sec.gov/Archives/edgar/data/1999102/000199910226000005/harborview-424b4.htm"
+        }
+      ],
+      "decision": "approved"
+    },
+    {
+      "id": "peer_tessellate",
+      "company": "Tessellate Cloud, Inc.",
+      "cik": "0001999103",
+      "ipoDate": "2026-06-18",
+      "reason": "Cloud accounting platform; comparable gross margin and net-loss profile at IPO.",
+      "citations": [
+        {
+          "title": "Tessellate Cloud, Inc. — Form 424B4 prospectus",
+          "url": "https://www.sec.gov/Archives/edgar/data/1999103/000199910326000005/tessellate-424b4.htm"
+        }
+      ],
+      "decision": "approved"
+    },
+    {
+      "id": "peer_quillmark",
+      "company": "Quillmark Payments, Inc.",
+      "cik": "0001999104",
+      "ipoDate": "2026-08-27",
+      "reason": "Payments-adjacent fintech; recent IPO but revenue is largely transaction-based.",
+      "citations": [
+        {
+          "title": "Quillmark Payments, Inc. — Form 424B4 prospectus",
+          "url": "https://www.sec.gov/Archives/edgar/data/1999104/000199910426000004/quillmark-424b4.htm"
+        }
+      ],
+      "decision": "proposed"
+    },
+    {
+      "id": "peer_brightforge",
+      "company": "Brightforge Hardware Corp.",
+      "cik": "0001999105",
+      "ipoDate": "2025-02-11",
+      "reason": "Same customer base, but hardware business model and IPO older than 18 months.",
+      "citations": [
+        {
+          "title": "Brightforge Hardware Corp. — Form 424B4 prospectus",
+          "url": "https://www.sec.gov/Archives/edgar/data/1999105/000199910525000002/brightforge-424b4.htm"
+        }
+      ],
+      "decision": "rejected"
+    }
+  ],
+  "valuation": {
+    "method": "ev_revenue",
+    "multiples": {
+      "low": 6.81,
+      "median": 8.4,
+      "high": 10.1
+    },
+    "impliedPricePerShare": {
+      "low": 18.44,
+      "median": 22.74,
+      "high": 27.34
+    },
+    "peerMultiples": [
+      {
+        "peerId": "peer_cobaltline",
+        "multiple": 6.81,
+        "inputs": [
+          {
+            "id": "met_peer_cobaltline_price",
+            "entity": "Cobaltline Software, Inc.",
+            "name": "ipo_price",
+            "value": 24.0,
+            "unit": "USD_per_share",
+            "period": "IPO",
+            "source": {
+              "filingId": "fil_peer_cobaltline_424b4",
+              "passageId": "psg_peer_cobaltline_424b4",
+              "quote": "The initial public offering price is $24.00 per share"
+            },
+            "verified": true,
+            "status": "ok"
+          },
+          {
+            "id": "met_peer_cobaltline_shares",
+            "entity": "Cobaltline Software, Inc.",
+            "name": "shares_outstanding_post_ipo",
+            "value": 210000000,
+            "unit": "shares",
+            "period": "IPO",
+            "source": {
+              "filingId": "fil_peer_cobaltline_424b4",
+              "passageId": "psg_peer_cobaltline_424b4",
+              "quote": "210,000,000 shares of our common stock will be outstanding"
+            },
+            "verified": true,
+            "status": "ok"
+          },
+          {
+            "id": "met_peer_cobaltline_revenue",
+            "entity": "Cobaltline Software, Inc.",
+            "name": "revenue",
+            "value": 740.0,
+            "unit": "USD_millions",
+            "period": "FY2025",
+            "source": {
+              "filingId": "fil_peer_cobaltline_424b4",
+              "passageId": "psg_peer_cobaltline_424b4",
+              "quote": "our total revenue was $740.0 million"
+            },
+            "verified": true,
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "peerId": "peer_harborview",
+        "multiple": 8.4,
+        "inputs": [
+          {
+            "id": "met_peer_harborview_price",
+            "entity": "Harborview Data Corp.",
+            "name": "ipo_price",
+            "value": 31.0,
+            "unit": "USD_per_share",
+            "period": "IPO",
+            "source": {
+              "filingId": "fil_peer_harborview_424b4",
+              "passageId": "psg_peer_harborview_424b4",
+              "quote": "The initial public offering price is $31.00 per share"
+            },
+            "verified": true,
+            "status": "ok"
+          },
+          {
+            "id": "met_peer_harborview_shares",
+            "entity": "Harborview Data Corp.",
+            "name": "shares_outstanding_post_ipo",
+            "value": 145000000,
+            "unit": "shares",
+            "period": "IPO",
+            "source": {
+              "filingId": "fil_peer_harborview_424b4",
+              "passageId": "psg_peer_harborview_424b4",
+              "quote": "145,000,000 shares of our common stock will be outstanding"
+            },
+            "verified": true,
+            "status": "ok"
+          },
+          {
+            "id": "met_peer_harborview_revenue",
+            "entity": "Harborview Data Corp.",
+            "name": "revenue",
+            "value": 535.0,
+            "unit": "USD_millions",
+            "period": "FY2025",
+            "source": {
+              "filingId": "fil_peer_harborview_424b4",
+              "passageId": "psg_peer_harborview_424b4",
+              "quote": "our total revenue was $535.0 million"
+            },
+            "verified": true,
+            "status": "ok"
+          }
+        ]
+      },
+      {
+        "peerId": "peer_tessellate",
+        "multiple": 10.1,
+        "inputs": [
+          {
+            "id": "met_peer_tessellate_price",
+            "entity": "Tessellate Cloud, Inc.",
+            "name": "ipo_price",
+            "value": 19.5,
+            "unit": "USD_per_share",
+            "period": "IPO",
+            "source": {
+              "filingId": "fil_peer_tessellate_424b4",
+              "passageId": "psg_peer_tessellate_424b4",
+              "quote": "The initial public offering price is $19.50 per share"
+            },
+            "verified": true,
+            "status": "ok"
+          },
+          {
+            "id": "met_peer_tessellate_shares",
+            "entity": "Tessellate Cloud, Inc.",
+            "name": "shares_outstanding_post_ipo",
+            "value": 260000000,
+            "unit": "shares",
+            "period": "IPO",
+            "source": {
+              "filingId": "fil_peer_tessellate_424b4",
+              "passageId": "psg_peer_tessellate_424b4",
+              "quote": "260,000,000 shares of our common stock will be outstanding"
+            },
+            "verified": true,
+            "status": "ok"
+          },
+          {
+            "id": "met_peer_tessellate_revenue",
+            "entity": "Tessellate Cloud, Inc.",
+            "name": "revenue",
+            "value": 502.0,
+            "unit": "USD_millions",
+            "period": "FY2025",
+            "source": {
+              "filingId": "fil_peer_tessellate_424b4",
+              "passageId": "psg_peer_tessellate_424b4",
+              "quote": "our total revenue was $502.0 million"
+            },
+            "verified": true,
+            "status": "ok"
+          }
+        ]
+      }
+    ],
+    "actualIpoPrice": 27.0
+  },
+  "diffItems": [
+    {
+      "id": "diff_price_range",
+      "metricName": "price_range_low",
+      "kind": "changed",
+      "note": "Price range raised from $22.00–$25.00 (S-1) to $26.00–$28.00 (S-1/A No. 2); shares offered unchanged at 18,000,000.",
+      "versions": [
+        {
+          "filingId": "fil_s1",
+          "value": 22.0,
+          "source": {
+            "filingId": "fil_s1",
+            "passageId": "psg_s1_offering",
+            "quote": "between $22.00 and $25.00 per share"
+          }
+        },
+        {
+          "filingId": "fil_s1a2",
+          "value": 26.0,
+          "source": {
+            "filingId": "fil_s1a2",
+            "passageId": "psg_s1a2_offering",
+            "quote": "between $26.00 and $28.00 per share"
+          }
+        }
+      ]
+    },
+    {
+      "id": "diff_revenue_tieout",
+      "metricName": "revenue",
+      "kind": "tie_out_fail",
+      "note": "Segment revenue ($371.4M + $43.9M = $415.3M) does not tie to reported total revenue of $412.6M (difference $2.7M).",
+      "versions": [
+        {
+          "filingId": "fil_s1a1",
+          "value": 412.6,
+          "source": {
+            "filingId": "fil_s1a1",
+            "passageId": "psg_s1a1_summary",
+            "quote": "our total revenue was $412.6 million"
+          }
+        },
+        {
+          "filingId": "fil_s1a1",
+          "value": 415.3,
+          "source": {
+            "filingId": "fil_s1a1",
+            "passageId": "psg_s1a1_mdna",
+            "quote": "Subscription revenue was $371.4 million and professional services revenue was $43.9 million"
+          }
+        }
+      ]
+    },
+    {
+      "id": "diff_net_loss",
+      "metricName": "net_loss",
+      "kind": "inconsistent",
+      "note": "FY2025 net loss is $58.3M in the Summary but $61.0M in MD&A within the same S-1/A No. 1.",
+      "versions": [
+        {
+          "filingId": "fil_s1a1",
+          "value": 58.3,
+          "source": {
+            "filingId": "fil_s1a1",
+            "passageId": "psg_s1a1_summary",
+            "quote": "our net loss was $58.3 million"
+          }
+        },
+        {
+          "filingId": "fil_s1a1",
+          "value": 61.0,
+          "source": {
+            "filingId": "fil_s1a1",
+            "passageId": "psg_s1a1_mdna",
+            "quote": "Net loss for the year ended December 31, 2025 was $61.0 million"
+          }
+        }
+      ]
+    }
+  ],
+  "reviewItems": [
+    {
+      "id": "rev_net_loss",
+      "runId": "run_demo",
+      "kind": "metric",
+      "refId": "met_net_loss_fy25_mdna",
+      "reason": "MD&A net loss ($61.0M) conflicts with Summary ($58.3M); confirm which figure is correct.",
+      "status": "open"
+    },
+    {
+      "id": "rev_peer_quillmark",
+      "runId": "run_demo",
+      "kind": "peer",
+      "refId": "peer_quillmark",
+      "reason": "Proposed peer awaiting analyst decision: transaction-based revenue model.",
+      "status": "open"
+    },
+    {
+      "id": "rev_peer_brightforge",
+      "runId": "run_demo",
+      "kind": "peer",
+      "refId": "peer_brightforge",
+      "reason": "Hardware model and stale IPO date; not comparable.",
+      "status": "resolved",
+      "resolvedBy": "analyst_demo",
+      "resolvedAt": "2026-11-18T15:42:00Z"
+    },
+    {
+      "id": "rev_price_range",
+      "runId": "run_demo",
+      "kind": "diff",
+      "refId": "diff_price_range",
+      "reason": "Confirm price range revision is reflected in valuation comparison.",
+      "status": "resolved",
+      "resolvedBy": "analyst_demo",
+      "resolvedAt": "2026-11-19T10:05:00Z"
+    }
+  ]
+}
