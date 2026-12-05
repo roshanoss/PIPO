@@ -85,21 +85,22 @@ export function ProgressPanel({ runId }: Props) {
   const openCount = data.reviewItems.filter((i) => i.status === "open").length;
 
   return (
-    <section aria-labelledby="progress-title" className="space-y-4">
-      <div className="flex items-baseline gap-3">
-        <h2 id="progress-title" className="text-[18px]/[26px] font-medium text-ink">
+    <section aria-labelledby="progress-title" className="space-y-5">
+      <div className="border-b border-line-subtle pb-4">
+        <p className="mb-1 text-[11px] font-semibold tracking-[0.14em] text-brand uppercase">Run activity</p>
+        <h2 id="progress-title" className="text-[28px]/[34px] font-semibold tracking-tight text-ink">
           Progress
         </h2>
-        <span className="text-[14px]/[20px] text-ink-muted">{stages[current]?.label}</span>
+        <p className="mt-1 text-[14px]/[20px] text-ink-muted">The agents have reached {stages[current]?.label.toLowerCase()}.</p>
       </div>
 
       <AgentField3D stage={data.run.stage} runId={runId} />
 
-      <ol className="max-w-2xl space-y-1">
+      <ol className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {stages.map((stage, index) => {
           const state = index < current ? "done" : index === current ? "active" : "pending";
           return (
-            <li key={stage.id} className="flex gap-3 rounded-lg px-3 py-2.5" aria-current={state === "active" ? "step" : undefined}>
+            <li key={stage.id} className={`flex gap-3 rounded-lg border px-3 py-2.5 ${state === "active" ? "border-brand bg-info-bg" : "border-line-subtle bg-surface"}`} aria-current={state === "active" ? "step" : undefined}>
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden>
                 {state === "done" ? (
                   <CircleCheck className="h-5 w-5 text-success" strokeWidth={1.5} />

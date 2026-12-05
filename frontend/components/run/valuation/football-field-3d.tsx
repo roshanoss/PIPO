@@ -40,9 +40,9 @@ function readPalette(): Palette {
     implied: v("--chart-1", "#7cc4ff"),
     filed: v("--chart-2", "#b79cff"),
     actual: v("--chart-actual", "#f5d76e"),
-    grid: v("--chart-grid", "#20262f"),
-    muted: v("--text-muted", "#8a93a1"),
-    ink: v("--text-primary", "#eceff3"),
+    grid: v("--scene-turf", "#1b3540"),
+    muted: v("--scene-line", "#a6c3c8"),
+    ink: v("--scene-label", "#f3faf9"),
   };
 }
 
@@ -100,7 +100,7 @@ export default function FootballField3D({ implied, filed, actual }: Props) {
   const depth = rows.length * ROW_GAP + 1;
 
   return (
-    <div className="relative h-[420px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_50%_30%,var(--bg-elevated),var(--bg-base)_70%)]">
+    <div className="relative h-[420px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_50%_30%,var(--scene-stripe),var(--scene-base)_75%)]">
       <Canvas camera={{ position: [0, 5.5, 9.5], fov: 42 }} dpr={[1, 2]}>
         <ambientLight intensity={0.35} />
         <directionalLight position={[4, 8, 6]} intensity={1.1} />
@@ -159,7 +159,7 @@ export default function FootballField3D({ implied, filed, actual }: Props) {
           maxAzimuthAngle={Math.PI / 4}
         />
       </Canvas>
-      <p className="pointer-events-none absolute bottom-3 left-4 text-[12px]/[16px] text-ink-muted">
+      <p className="pointer-events-none absolute bottom-3 left-4 text-[12px]/[16px] text-white/75">
         3D view · drag to orbit · numbers open their sources in the 2D view
       </p>
     </div>

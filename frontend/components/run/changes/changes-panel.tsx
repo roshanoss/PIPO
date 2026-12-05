@@ -19,13 +19,14 @@ export function ChangesPanel({ runId }: Props) {
 
   return (
     <section aria-labelledby="changes-title" className="space-y-4">
-      <div className="flex items-baseline gap-3">
-        <h2 id="changes-title" className="text-[18px]/[26px] font-medium text-ink">
+      <div className="border-b border-line-subtle pb-5">
+        <p className="mb-1 text-[11px] font-semibold tracking-[0.14em] text-brand uppercase">Filing comparison</p>
+        <h2 id="changes-title" className="text-[28px]/[34px] font-semibold tracking-tight text-ink">
           Changes
         </h2>
-        <span className="text-[14px]/[20px] text-ink-muted tabular-nums">
+        <p className="mt-1 text-[14px]/[20px] text-ink-muted tabular-nums">
           {diffs.length} flagged across {filingCount} {filingCount === 1 ? "filing" : "filings"}
-        </span>
+        </p>
       </div>
 
       {diffs.length === 0 ? (

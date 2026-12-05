@@ -61,16 +61,17 @@ export function ValuationPanel({ runId }: Props) {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <section aria-labelledby="valuation-title" className="space-y-4">
-        <div className="flex items-baseline justify-between gap-6">
-          <div className="flex items-baseline gap-3">
-            <h2 id="valuation-title" className="text-[18px]/[26px] font-medium text-ink">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line-subtle pb-5">
+          <div>
+            <p className="mb-1 text-[11px] font-semibold tracking-[0.14em] text-brand uppercase">Price discovery</p>
+            <h2 id="valuation-title" className="text-[28px]/[34px] font-semibold tracking-tight text-ink">
               Valuation
             </h2>
-            <span className="text-[14px]/[20px] text-ink-muted">
+            <p className="mt-1 text-[14px]/[20px] text-ink-muted">
               {methodLabels[valuation.method]} · {approvedPeers} approved peers
-            </span>
+            </p>
           </div>
           <div className="flex items-center gap-4">
             <Legend showActual={revealed} />
@@ -125,7 +126,7 @@ export function ValuationPanel({ runId }: Props) {
 
       <section aria-labelledby="peer-multiples-title" className="space-y-4">
         <div className="flex items-baseline justify-between gap-6">
-          <h2 id="peer-multiples-title" className="text-[18px]/[26px] font-medium text-ink">
+          <h2 id="peer-multiples-title" className="text-[22px]/[28px] font-semibold tracking-tight text-ink">
             Peer multiples
           </h2>
           <p className="text-[13px]/[18px] text-ink-muted">

@@ -24,16 +24,17 @@ export function PeersPanel({ runId }: Props) {
     .sort((a, b) => a.filedAt.localeCompare(b.filedAt))[0];
 
   return (
-    <section aria-labelledby="peers-title" className="space-y-4">
-      <div className="flex items-baseline justify-between gap-6">
-        <div className="flex items-baseline gap-3">
-          <h2 id="peers-title" className="text-[18px]/[26px] font-medium text-ink">
+    <section aria-labelledby="peers-title" className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line-subtle pb-5">
+        <div>
+          <p className="mb-1 text-[11px] font-semibold tracking-[0.14em] text-brand uppercase">Comparable companies</p>
+          <h2 id="peers-title" className="text-[28px]/[34px] font-semibold tracking-tight text-ink">
             Peers
           </h2>
-          <span className="text-[14px]/[20px] text-ink-muted tabular-nums">
+          <p className="mt-1 text-[14px]/[20px] text-ink-muted tabular-nums">
             {count("approved")} approved · {count("proposed")} to decide · {count("rejected")}{" "}
             rejected
-          </span>
+          </p>
         </div>
         {s1 && (
           <p className="text-[13px]/[18px] text-ink-muted">
@@ -42,7 +43,7 @@ export function PeersPanel({ runId }: Props) {
         )}
       </div>
 
-      <ul className="grid grid-cols-3 gap-4">
+      <ul className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         {peers.map((peer) => (
           <PeerCard
             key={peer.id}

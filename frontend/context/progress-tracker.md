@@ -12,6 +12,8 @@ Update this file after every meaningful implementation change.
 
 ## Completed
 
+- Unit 14: presentation polish across Progress, Peers, Valuation and Changes, with stronger headings, compact progress stages, distinct peer decisions and a calmer valuation frame. Both 3D scenes use a dark presentation surface with readable labels. Production build and browser layout checked at 1280×800.
+
 - Unit 13: compact workspace header, text-led navigation and a responsive Review queue with a separate export area.
 
 - Unit 12: Joey requested a light analyst workspace. Light surfaces, navy type, teal controls and separate chart colors now carry across the fixture demo. The run tabs use beUI SharedLayoutBg alongside the existing TextShimmer and Confetti.

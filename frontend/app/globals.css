@@ -50,6 +50,13 @@
   --chart-actual: #995707;
   --chart-grid: #bfcfd6;
 
+  /* Contrast for the illustrative 3D scenes on the light workspace. */
+  --scene-base: #142634;
+  --scene-turf: #1b3540;
+  --scene-stripe: #244452;
+  --scene-line: #a6c3c8;
+  --scene-label: #f3faf9;
+
   /* Elevation */
   --shadow-container: 0 1px 3px rgb(31 62 76 / 6%), 0 18px 48px -24px rgb(31 62 76 / 23%);
 

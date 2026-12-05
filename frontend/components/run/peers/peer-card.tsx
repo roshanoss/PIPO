@@ -20,7 +20,7 @@ export function PeerCard({ peer, multiple, onDecide, isSaving }: Props) {
   const reasonId = `reject-reason-${peer.id}`;
 
   return (
-    <li className="flex flex-col rounded-xl border border-line bg-surface p-5">
+    <li className={`flex min-h-[218px] flex-col rounded-xl border bg-surface p-5 shadow-[0_8px_24px_-22px_var(--accent-glow)] transition-[border-color,transform,box-shadow] duration-200 motion-safe:hover:-translate-y-0.5 ${peer.decision === "proposed" ? "border-warning" : "border-line"}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-[15px]/[22px] text-ink">{peer.company}</p>

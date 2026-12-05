@@ -70,9 +70,10 @@ const celebrated = new Set<string>();
 
 export default function AgentField3D({ stage, runId }: Props) {
   const [colors] = useState(() => ({
-    line: cssColor("--text-muted", "#8a93a1"),
-    turf: cssColor("--bg-surface", "#0f1216"),
-    stripe: cssColor("--chart-grid", "#20262f"),
+    line: cssColor("--scene-line", "#a6c3c8"),
+    turf: cssColor("--scene-turf", "#1b3540"),
+    stripe: cssColor("--scene-stripe", "#244452"),
+    label: cssColor("--scene-label", "#f3faf9"),
     brand: cssColor("--accent-primary", "#7cc4ff"),
     ball: cssColor("--chart-actual", "#f5d76e"),
     players: players.map((p) => cssColor(p.colorVar, "#7cc4ff")),
@@ -104,7 +105,7 @@ export default function AgentField3D({ stage, runId }: Props) {
   }, [touchdown, runId]);
 
   return (
-    <div className="relative h-[380px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_50%_20%,var(--bg-elevated),var(--bg-base)_75%)]">
+    <div className="relative h-[380px] overflow-hidden rounded-xl border border-line bg-[radial-gradient(ellipse_at_50%_20%,var(--scene-stripe),var(--scene-base)_75%)]">
       <Canvas camera={{ position: [0, 11, 15.5], fov: 38 }} dpr={[1, 2]}>
         <ambientLight intensity={0.45} />
         <directionalLight position={[5, 10, 6]} intensity={1.1} />
@@ -117,6 +118,7 @@ export default function AgentField3D({ stage, runId }: Props) {
             key={player.stage}
             player={player}
             color={colors.players[i]}
+            labelColor={colors.label}
             position={waypoints[i + 1]}
             index={i}
             state={i + 1 < reached ? "done" : i + 1 === reached ? "active" : "pending"}
@@ -148,7 +150,7 @@ export default function AgentField3D({ stage, runId }: Props) {
           maxAzimuthAngle={Math.PI / 5}
         />
       </Canvas>
-      <p className="pointer-events-none absolute bottom-3 left-4 text-[12px]/[16px] text-ink-muted">
+      <p className="pointer-events-none absolute bottom-3 left-4 text-[12px]/[16px] text-white/75">
         Each agent is a player; the ball moves one stage at a time. Drag to orbit.
       </p>
     </div>
@@ -211,12 +213,14 @@ function PlayerMesh({
   player,
   index,
   color,
+  labelColor,
   position,
   state,
 }: {
   player: Player;
   index: number;
   color: string;
+  labelColor: string;
   position: [number, number];
   state: "done" | "active" | "pending";
 }) {
@@ -269,8 +273,8 @@ function PlayerMesh({
       <Text
         position={[0, 2.5, 0]}
         fontSize={0.31}
-        color={color}
-        fillOpacity={dim ? 0.5 : 1}
+        color={labelColor}
+        fillOpacity={dim ? 0.72 : 1}
         anchorX="center"
         anchorY="middle"
       >
@@ -279,8 +283,8 @@ function PlayerMesh({
       <Text
         position={[0, 2.15, 0]}
         fontSize={0.2}
-        color={color}
-        fillOpacity={dim ? 0.35 : 0.7}
+        color={labelColor}
+        fillOpacity={dim ? 0.62 : 0.8}
         anchorX="center"
         anchorY="middle"
         maxWidth={2.8}

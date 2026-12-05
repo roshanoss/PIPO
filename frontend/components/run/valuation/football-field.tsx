@@ -43,7 +43,7 @@ export function FootballField({ implied, peerCount, filed, actual }: Props) {
   const pct = (value: number) => ((value - min) / (max - min)) * 100;
 
   return (
-    <div className="rounded-xl border border-line bg-surface p-6">
+    <div className="rounded-xl border border-line bg-linear-to-b from-info-bg/40 via-surface to-surface p-6 shadow-[0_10px_30px_-24px_var(--accent-glow)]">
       <div className={`relative ${actual !== undefined ? "pt-7" : ""}`}>
         {/* Gridlines span every row, behind the bars. */}
         <div className="pointer-events-none absolute inset-y-0 right-0 left-[220px]" aria-hidden>
