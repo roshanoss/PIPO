@@ -7,6 +7,6 @@ def test_offline_demo_runs_and_reports(capsys):
     assert "OFFLINE" in out
     assert "[changed] price_range_low" in out
     assert "[inconsistent] net_loss" in out
-    # The fixture's summed 415.3 is not printed in its quote, so verification must refuse it.
-    assert "met_diff_revenue_tieout_1" in out and "could not be verified" in out
+    assert "[tie_out_fail] revenue FY2025: components sum to 415.3" in out
+    assert "could not be verified" not in out  # every fixture number traces to its quote
     assert "Cobaltline Software, Inc.: ipo_price=24" in out

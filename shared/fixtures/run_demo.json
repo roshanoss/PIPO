@@ -532,11 +532,20 @@
         },
         {
           "filingId": "fil_s1a1",
-          "value": 415.3,
+          "value": 371.4,
           "source": {
             "filingId": "fil_s1a1",
             "passageId": "psg_s1a1_mdna",
-            "quote": "Subscription revenue was $371.4 million and professional services revenue was $43.9 million"
+            "quote": "Subscription revenue was $371.4 million"
+          }
+        },
+        {
+          "filingId": "fil_s1a1",
+          "value": 43.9,
+          "source": {
+            "filingId": "fil_s1a1",
+            "passageId": "psg_s1a1_mdna",
+            "quote": "professional services revenue was $43.9 million"
           }
         }
       ]

@@ -44,14 +44,21 @@ def offline_metrics(bundle: RunBundle, filing: Filing) -> list[Metric]:
     for d in bundle.diffItems:
         for i, v in enumerate(d.versions):
             if v.filingId == filing.id:
+                # In a tie-out, version 0 is the reported total and the rest are its components.
+                is_part = d.kind == "tie_out_fail" and i > 0 and v.value < bundle_total(d)
+                name = f"{d.metricName}_segment:part{i}" if is_part else d.metricName
                 rows.append(Metric(
-                    id=f"met_{d.id}_{i}", entity=bundle.run.company, name=d.metricName, value=v.value,
+                    id=f"met_{d.id}_{i}", entity=bundle.run.company, name=name, value=v.value,
                     unit=units.get(d.metricName, "USD_millions"), period=_period(bundle, d.metricName),
                     source=Source(**v.source.model_dump()), verified=False, status="ok",
                 ))
     unique = {(m.name, m.source.passageId, m.source.quote, m.value): m for m in rows}
     return [verify_metric(m.model_copy(update={"verified": False, "status": "ok"}), bundle.passages)
             for m in unique.values()]
+
+
+def bundle_total(diff) -> float:
+    return diff.versions[0].value if diff.versions else 0.0
 
 
 def _period(bundle: RunBundle, name: str) -> str:
