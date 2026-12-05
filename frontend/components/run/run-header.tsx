@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlert, History, Radio } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import type { Stage } from "@shared/schemas";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -41,16 +41,16 @@ export function RunHeader({ runId }: Props) {
 
   const { run, filings } = data;
   const companyFilings = filings.filter((f) => f.cik === run.cik).length;
-  const ModeIcon = run.mode === "backtest" ? History : Radio;
+
 
   return (
-    <header className="flex items-end justify-between gap-8 rounded-t-2xl border-t-4 border-brand bg-linear-to-r from-info-bg via-surface to-surface px-8 pt-7 pb-6">
+    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-line-subtle px-8 py-5">
       <div className="min-w-0">
-        <p className="font-mono text-[12px]/[16px] text-ink-muted">{run.id}</p>
-        <h1 className="mt-2 font-display text-[40px]/[48px] tracking-[-0.01em] text-ink">
+        <p className="text-xs font-medium text-ink-muted">IPO workspace <span aria-hidden className="mx-1">/</span> <span className="font-mono">{run.id}</span></p>
+        <h1 className="mt-1 font-display text-[34px]/[40px] tracking-[-0.01em] text-ink">
           {run.company}
         </h1>
-        <dl className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px]/[20px]">
+        <dl className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px]/[20px]">
           <Meta label="CIK">
             <span className="font-mono tabular-nums">{run.cik}</span>
           </Meta>
@@ -63,7 +63,7 @@ export function RunHeader({ runId }: Props) {
 
       <div className="flex shrink-0 items-center gap-2">
         <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-line px-3 text-[12px]/[16px] text-ink-secondary">
-          <ModeIcon className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden />
+
           {run.mode === "backtest" ? "Backtest" : "Live"}
         </span>
         <span className="inline-flex h-7 items-center gap-2 rounded-full bg-subtle px-3 text-[12px]/[16px] font-medium text-ink">

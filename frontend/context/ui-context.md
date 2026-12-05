@@ -54,6 +54,8 @@ Motion rules:
 
 ## Layout Patterns
 
+Unit 13 updates the run shell to a compact company header and text navigation. Review separates open evidence rows from export readiness. The two columns stack when opening a drawer leaves insufficient space. Keep icons for status, external links and actions.
+
 - App shell: full viewport on `page`; a 56px app bar (serif "PIPO" wordmark + "IPO valuation agent" left, data-source indicator right), then the `surface` area with 32px side/bottom padding; min width 1280px (laptop screen share). Hide the Next.js dev badge (`devIndicators: false`).
 - Run header: run id in mono caption, serif company title, a meta row (CIK, As of, Filings) left; mode pill (outline, icon) and stage pill (`bg-subtle`, pulsing `brand` dot) right.
 - Screens (team plan): Setup · Progress feed · Peer review · Valuation (hero) · Changes · Review queue · Reveal. After Setup, the last five are underline tabs synced to the URL; Reveal is a moment on the Valuation screen, not its own page.
@@ -61,7 +63,7 @@ Motion rules:
 - Peer review: grid of peer cards (3 per row), each with reason, citations and Approve / Reject.
 - Valuation: football field as the hero, full width, with a small legend and the method label above it.
 - Changes: full-width table, no vertical lines, 44px rows.
-- Review: list of items with an open-count badge; Export button fixed at the bottom right.
+- Review: a divided list of open items, resolved history below, and export readiness in a separate column when space permits.
 
 ## Icons
 

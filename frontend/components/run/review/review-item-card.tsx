@@ -21,8 +21,8 @@ interface Props {
 
 export function ReviewItemCard({ item, bundle, onResolve, isResolving }: Props) {
   return (
-    <li className="flex items-start gap-4 rounded-xl border border-line bg-surface p-4">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-wrap items-start gap-4 bg-surface p-5">
+      <div className="min-w-[min(100%,16rem)] flex-1">
         <span className="rounded bg-subtle px-1.5 py-0.5 text-[12px]/[16px] text-ink-secondary">
           {kindLabels[item.kind]}
         </span>

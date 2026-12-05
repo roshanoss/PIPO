@@ -17,8 +17,8 @@ export default function RunPage(props: PageProps<"/runs/[runId]">) {
   return (
     <div className="flex min-h-screen flex-col">
       <AppBar />
-      <main className="flex flex-1 flex-col px-8 pb-8">
-        <div className="flex-1 rounded-2xl border border-line bg-surface shadow-container">
+      <main className="mx-auto flex w-full max-w-[1520px] flex-1 flex-col px-4 pb-8 sm:px-8">
+        <div className="flex-1 rounded-xl border border-line bg-surface">
           <Suspense fallback={<RunHeaderSkeleton />}>
             <RunWorkspace {...props} />
           </Suspense>

@@ -19,9 +19,9 @@ export function ReviewPanel({ runId }: Props) {
   const resolved = data.reviewItems.filter((item) => item.status === "resolved");
 
   return (
-    <section aria-labelledby="review-title" className="space-y-6">
+    <section aria-labelledby="review-title" className="@container space-y-5">
       <div className="flex items-baseline gap-3">
-        <h2 id="review-title" className="text-[18px]/[26px] font-medium text-ink">
+        <h2 id="review-title" className="text-[24px]/[32px] font-semibold tracking-tight text-ink">
           Review queue
         </h2>
         <span className="text-[14px]/[20px] text-ink-muted tabular-nums">
@@ -29,8 +29,10 @@ export function ReviewPanel({ runId }: Props) {
         </span>
       </div>
 
+      <div className="grid items-start gap-6 @min-[850px]:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="min-w-0 space-y-5">
       {open.length > 0 ? (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line">
           {open.map((item) => (
             <ReviewItemCard
               key={item.id}
@@ -66,12 +68,17 @@ export function ReviewPanel({ runId }: Props) {
         </div>
       )}
 
+      </div>
+      <aside aria-label="Export readiness" className="rounded-xl border border-line bg-subtle p-5 @min-[850px]:sticky @min-[850px]:top-5">
+      <h3 className="mb-2 font-semibold text-ink">Export readiness</h3>
       <ExportBar
         runId={runId}
         openCount={open.length}
         stage={data.run.stage}
         showRevealLink={data.run.mode === "backtest" && data.valuation.actualIpoPrice !== undefined}
       />
+      </aside>
+      </div>
     </section>
   );
 }

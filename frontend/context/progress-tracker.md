@@ -12,6 +12,8 @@ Update this file after every meaningful implementation change.
 
 ## Completed
 
+- Unit 13: compact workspace header, text-led navigation and a responsive Review queue with a separate export area.
+
 - Unit 12: Joey requested a light analyst workspace. Light surfaces, navy type, teal controls and separate chart colors now carry across the fixture demo. The run tabs use beUI SharedLayoutBg alongside the existing TextShimmer and Confetti.
 
 - Unit 10 frontend wiring: the existing bundle GET is joined by a run-scoped SSE subscription with event validation, replay deduplication and cache refresh. Fixture mode skips the connection. Railway verification remains pending.

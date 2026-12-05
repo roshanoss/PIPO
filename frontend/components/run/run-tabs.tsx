@@ -3,20 +3,14 @@
 import Link from "next/link";
 import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { usePathname, useSearchParams } from "next/navigation";
-import {
-  Activity,
-  ChartNoAxesGantt,
-  GitCompare,
-  ListChecks,
-  Users,
-} from "lucide-react";
+
 
 export const runTabs = [
-  { id: "progress", label: "Progress", icon: Activity },
-  { id: "peers", label: "Peers", icon: Users },
-  { id: "valuation", label: "Valuation", icon: ChartNoAxesGantt },
-  { id: "changes", label: "Changes", icon: GitCompare },
-  { id: "review", label: "Review", icon: ListChecks },
+  { id: "progress", label: "Progress" },
+  { id: "peers", label: "Peers" },
+  { id: "valuation", label: "Valuation" },
+  { id: "changes", label: "Changes" },
+  { id: "review", label: "Review" },
 ] as const;
 
 export type RunTabId = (typeof runTabs)[number]["id"];
@@ -40,7 +34,7 @@ export function RunTabs({ openCount }: Props) {
   return (
     <nav aria-label="Run sections" className="border-b border-line-subtle px-8">
       <SharedLayoutBg as="ul" inset={5} className="-mb-px flex-row gap-6" pillContainerClassName="inset-y-1" pillClassName="rounded-md bg-selected">
-        {runTabs.map(({ id, label, icon: Icon }) => {
+        {runTabs.map(({ id, label }) => {
           const isActive = id === active;
           return (
             <li key={id}>
@@ -54,11 +48,7 @@ export function RunTabs({ openCount }: Props) {
                     : "border-transparent text-ink-muted hover:text-ink-secondary"
                 }`}
               >
-                <Icon
-                  className={`h-4 w-4 ${isActive ? "text-brand" : ""}`}
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
+
                 {label}
                 {id === "review" && openCount > 0 && (
                   <span

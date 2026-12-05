@@ -35,8 +35,8 @@ export function ExportBar({ runId, openCount, stage, showRevealLink }: Props) {
       : "Queue is clear. Export is open.";
 
   return (
-    <div className="sticky bottom-4 z-10 rounded-xl border border-line bg-elevated p-4 shadow-container">
-      <div className="flex items-center justify-between gap-6">
+    <div className="space-y-3">
+      <div className="flex flex-col items-start gap-4">
         <p id="export-status" className="text-[14px]/[20px] text-ink-secondary">
           {status}
           {showRevealLink && !locked && (
