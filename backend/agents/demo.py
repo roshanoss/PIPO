@@ -103,7 +103,8 @@ def run(path: Path, live: bool) -> int:
     bundle = load_bundle(path)
     grouped = passages_by_filing(bundle)
     filings = [f for f in bundle.filings if f.form in REGISTRATION_FORMS]
-    peer_filings = [f for f in bundle.filings if f.form == "424B4"]
+    # The target's own 424B4 carries its IPO price; only other companies' 424B4s are peers.
+    peer_filings = [f for f in bundle.filings if f.form == "424B4" and f.cik != bundle.run.cik]
     mode = f"LIVE ({model_name()})" if live else "OFFLINE (fixture replay, no API calls)"
     print(f"PIPO demo - {bundle.run.company} (CIK {bundle.run.cik}) - mode: {mode}")
 
