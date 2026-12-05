@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01–09 done; unit 11 motion pass done. Unit 10 (API wiring) blocked on `GET /runs/{id}` from Hide.
+- Build: units 01–09 done; unit 11 motion pass and production 3D cleanup done. Unit 10 (API wiring) blocked on `GET /runs/{id}` from Hide.
 
 ## Current Goal
 
@@ -12,6 +12,7 @@ Update this file after every meaningful implementation change.
 
 ## Completed
 
+- Unit 11 production correction, 2026-12-05: replaced all drei `Html` labels in both 3D views with in-canvas `Text`. This removes the React `removeChild` errors reproduced when unmounting the canvases in an optimized build. Re-ran the full 1280×800 demo flow; both 3D views render cleanly, source drawer and export/reveal work, lint and production build pass, and the production console has no errors (React Three Fiber still logs its upstream `THREE.Clock` deprecation warning).
 - Unit 01: Setup & tokens (`context/specs/01-project-setup.md`), started 2026-12-05. Implemented (Next.js 16.5, Tailwind 4.3, shadcn new-york/neutral via `shadcn@3`); build, tsc and lint pass; swatches, fonts and radii checked in the browser.
 - Unit 02: Data layer (`context/specs/02-data-layer.md`), started 2026-12-05. Implemented: `lib/schemas.ts` (Zod mirrors with compile-time contract checks), `lib/api.ts` (fixture mode + typed `ApiError`), `lib/format.ts`, `lib/queries.ts`, TanStack Query provider, `/runs/[runId]` header with a temporary debug metric list. Build, tsc and lint pass; `/runs/run_demo` and `/runs/nope` checked in the browser.
 - Shell polish (2026-12-05, Joey asked, impeccable polish): app bar, dark `shadow-container`, run header with meta row and mode/stage pills, URL-synced underline tabs (`?tab=`, default `valuation`; other tabs show a placeholder naming their unit), metrics table with source filing and `StatusBadge`, dev badge hidden. Added `frontend/PRODUCT.md` (impeccable context, derived from the context files). `ui-context.md` updated to match.

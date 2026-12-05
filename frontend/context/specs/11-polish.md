@@ -33,17 +33,17 @@ The demo gets the motion `ui-context.md` promises, without delaying any number:
 
 ## Verify when done
 
-- [ ] Valuation load: bars grow, labels readable immediately
-- [ ] Resolve both items, Export button shows the circling beam; after export the beam is gone
-- [ ] "See the reveal": the line drops in, the bell swings, the chime plays; bell click replays
-- [ ] Reduced motion: no movement, static ring
-- [ ] No TypeScript errors, no console errors, `npm run build` passes
+- [x] Valuation load: bars grow, labels readable immediately
+- [x] Resolve both items, Export button shows the circling beam; after export the beam is gone
+- [x] "See the reveal": the line drops in, the bell swings, the chime plays; bell click replays
+- [x] Reduced motion: no movement, static ring
+- [x] No TypeScript errors, no console errors, `npm run build` passes
 
 ## Part 2: 3D view and beUI (Joey asked, 2026-12-05)
 
 - Valuation gets a `2D / 3D` toggle (2D default). `football-field-3d.tsx` (react-three-fiber + drei, loaded with `next/dynamic`, `ssr: false`): glowing bars per range that grow from the median or centre, a white median slab, price ticks on the floor, an actual-price light pillar that drops in on the reveal, slow auto-orbit and drag to orbit. Numbers in 3D are labels only; the caption says sources open in the 2D view.
 - beUI (shadcn registry `@beui/*`, copied into `components/motion/`): `confetti` bursts in the chart colours when the reveal appears and on bell click; `text-shimmer` on the active stage label in Progress. beUI's install also rewrote `--success` / `--warning` and added a light `.dark` block in `globals.css`; reverted (PIPO tokens win). Its notification bell (a counter) was not used.
-- Known: drei `Html` labels log "Attempted to synchronously unmount a root" in dev (React 19 StrictMode). Harmless; revisit if it shows in the production build.
+- Production correction (2026-12-05): drei `Html` labels also caused React `removeChild` errors when either 3D canvas unmounted in the optimized build. Both 3D views now use in-canvas drei `Text`, eliminating the extra React DOM roots and the errors. React Three Fiber still emits an upstream `THREE.Clock` deprecation warning; behavior is unaffected.
 
 ## Part 3: Agent football field (Joey: "football field, agents playing")
 

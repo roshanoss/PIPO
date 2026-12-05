@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, OrbitControls } from "@react-three/drei";
+import { OrbitControls, Text } from "@react-three/drei";
 import type { Group, Mesh } from "three";
 import type { Stage } from "@shared/schemas";
 import { confetti } from "@/components/motion/confetti";
@@ -126,11 +126,17 @@ export default function AgentField3D({ stage, runId }: Props) {
         <Ball waypoints={waypoints} target={target} color={colors.ball} onReach={setReached} />
 
         {touchdown && (
-          <Html position={[END_ZONE_X + 0.9, 2.6, 0]} center zIndexRange={[3, 0]}>
-            <span className="rounded-full border border-chart-actual/50 bg-page/80 px-3 py-1 text-[13px] font-semibold tracking-wide whitespace-nowrap text-chart-actual shadow-[0_0_28px_color-mix(in_oklab,var(--chart-actual)_45%,transparent)]">
-              Touchdown · export ready
-            </span>
-          </Html>
+          <Text
+            position={[END_ZONE_X + 0.9, 2.6, 0]}
+            fontSize={0.38}
+            color={colors.ball}
+            anchorX="center"
+            anchorY="middle"
+            outlineWidth={0.018}
+            outlineColor={colors.ball}
+          >
+            Touchdown · export ready
+          </Text>
         )}
 
         <OrbitControls
@@ -187,9 +193,16 @@ function Field({ colors }: { colors: { line: string; turf: string; stripe: strin
           <meshBasicMaterial color={colors.line} transparent opacity={0.6} />
         </mesh>
       ))}
-      <Html position={[END_ZONE_X + 1, 0.05, FIELD_WIDTH / 2 - 0.8]} center zIndexRange={[1, 0]}>
-        <span className="text-[11px] font-medium tracking-wide whitespace-nowrap text-brand">END ZONE</span>
-      </Html>
+      <Text
+        position={[END_ZONE_X + 1, 0.02, FIELD_WIDTH / 2 - 0.8]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        fontSize={0.34}
+        color={colors.brand}
+        anchorX="center"
+        anchorY="middle"
+      >
+        END ZONE
+      </Text>
     </group>
   );
 }
@@ -253,15 +266,28 @@ function PlayerMesh({
           <meshBasicMaterial color={color} transparent opacity={0.7} toneMapped={false} />
         </mesh>
       )}
-      <Html position={[0, 2.35, 0]} center zIndexRange={[2, 0]}>
-        <div className={`text-center whitespace-nowrap ${dim ? "opacity-50" : ""}`}>
-          <p className="text-[12px]/[16px] font-semibold text-ink">
-            {player.name}
-            {state === "done" && <span className="ml-1 text-success">✓</span>}
-          </p>
-          <p className="text-[10px]/[14px] text-ink-muted">{player.job}</p>
-        </div>
-      </Html>
+      <Text
+        position={[0, 2.5, 0]}
+        fontSize={0.31}
+        color={color}
+        fillOpacity={dim ? 0.5 : 1}
+        anchorX="center"
+        anchorY="middle"
+      >
+        {player.name}{state === "done" ? " ✓" : ""}
+      </Text>
+      <Text
+        position={[0, 2.15, 0]}
+        fontSize={0.2}
+        color={color}
+        fillOpacity={dim ? 0.35 : 0.7}
+        anchorX="center"
+        anchorY="middle"
+        maxWidth={2.8}
+        textAlign="center"
+      >
+        {player.job}
+      </Text>
     </group>
   );
 }

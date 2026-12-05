@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Html, OrbitControls, RoundedBox } from "@react-three/drei";
+import { OrbitControls, RoundedBox, Text } from "@react-three/drei";
 import type { Group, Mesh } from "three";
 import type { Range } from "@shared/schemas";
 import { formatMetric } from "@/lib/format";
@@ -118,9 +118,15 @@ export default function FootballField3D({ implied, filed, actual }: Props) {
                 <planeGeometry args={[0.02, depth]} />
                 <meshBasicMaterial color={palette.muted} transparent opacity={0.35} />
               </mesh>
-              <Html position={[0, 0, depth / 2 + 0.3]} center zIndexRange={[1, 0]}>
-                <span className="text-[11px] whitespace-nowrap text-ink-muted tabular-nums">${t}</span>
-              </Html>
+              <Text
+                position={[0, 0.12, depth / 2 + 0.3]}
+                fontSize={0.24}
+                color={palette.muted}
+                anchorX="center"
+                anchorY="middle"
+              >
+                ${t}
+              </Text>
             </group>
           ))}
         </group>
@@ -219,19 +225,33 @@ function Bar3D({
           </mesh>
         )}
       </group>
-      <Html position={[leftEdge - origin, 0.25, 0]} center zIndexRange={[1, 0]}>
-        <span className="text-[12px] whitespace-nowrap text-ink-secondary">{row.label}</span>
-      </Html>
-      <Html position={[from - origin, 0.85, 0]} center zIndexRange={[1, 0]}>
-        <span className="text-[12px] font-medium whitespace-nowrap text-ink tabular-nums">
-          {formatMetric(row.low, UNIT)}
-        </span>
-      </Html>
-      <Html position={[to - origin, 0.85, 0]} center zIndexRange={[1, 0]}>
-        <span className="text-[12px] font-medium whitespace-nowrap text-ink tabular-nums">
-          {formatMetric(row.high, UNIT)}
-        </span>
-      </Html>
+      <Text
+        position={[leftEdge - origin, 0.25, 0]}
+        fontSize={0.26}
+        color={row.tick}
+        anchorX="right"
+        anchorY="middle"
+      >
+        {row.label}
+      </Text>
+      <Text
+        position={[from - origin, 0.85, 0]}
+        fontSize={0.25}
+        color={row.tick}
+        anchorX="center"
+        anchorY="middle"
+      >
+        {formatMetric(row.low, UNIT)}
+      </Text>
+      <Text
+        position={[to - origin, 0.85, 0]}
+        fontSize={0.25}
+        color={row.tick}
+        anchorX="center"
+        anchorY="middle"
+      >
+        {formatMetric(row.high, UNIT)}
+      </Text>
     </group>
   );
 }
@@ -259,11 +279,17 @@ function ActualPillar({ x, depth, color, label }: { x: number; depth: number; co
         <boxGeometry args={[0.08, height, depth - 0.6]} />
         <meshBasicMaterial color={color} transparent opacity={0} toneMapped={false} />
       </mesh>
-      <Html position={[0, height + 0.35, -(depth - 0.6) / 2]} center zIndexRange={[2, 0]}>
-        <span className="rounded-full border border-chart-actual/40 bg-page/80 px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-chart-actual tabular-nums shadow-[0_0_24px_color-mix(in_oklab,var(--chart-actual)_35%,transparent)]">
-          Actual IPO {label}
-        </span>
-      </Html>
+      <Text
+        position={[0, height + 0.35, -(depth - 0.6) / 2]}
+        fontSize={0.28}
+        color={color}
+        anchorX="center"
+        anchorY="middle"
+        outlineWidth={0.015}
+        outlineColor={color}
+      >
+        Actual IPO {label}
+      </Text>
     </group>
   );
 }
