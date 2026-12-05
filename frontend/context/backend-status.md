@@ -32,7 +32,7 @@ Deployed API URL: not yet. Railway config is on main (`railway.toml`); `.env.exa
 
 No `GET /runs/:id` bundle endpoint exists; `lib/api.ts` `getRunBundle` must compose the bundle from the per-resource routes in unit 10 (or ask Hide for one). Response shapes of the stubs are not yet checked against `shared/schemas.ts`.
 
-Last pull: 2026-12-05, origin/main `e25729e`. Roshan's modules landed (PR #5): `backend/ingest` (EDGAR resolution, filing cache, passages, verify gates), `backend/peers` (as-of-valid 424B4 comparables), `backend/valuation` (verified peer-multiple engine, sandboxed math). `backend/core` does not import them yet, so the API still serves the fixture; endpoints stay `stub` until core wires them (`USE_FIXTURES=0` path). No `shared/` or route changes.
+Last pull: 2026-12-05, origin/main `0e2cee1` (plus Roshan's share-count fixes, PRs #6 and #7). Earlier: origin/main `e25729e`. Roshan's modules landed (PR #5): `backend/ingest` (EDGAR resolution, filing cache, passages, verify gates), `backend/peers` (as-of-valid 424B4 comparables), `backend/valuation` (verified peer-multiple engine, sandboxed math). `backend/core` does not import them yet, so the API still serves the fixture; endpoints stay `stub` until core wires them (`USE_FIXTURES=0` path). No `shared/` or route changes.
 
 ## Contract Change Log
 
@@ -40,6 +40,7 @@ Last pull: 2026-12-05, origin/main `e25729e`. Roshan's modules landed (PR #5): `
 | --- | --- | --- | --- |
 | 12:22 | Initial `schemas.ts` + `run_demo.json` (commit `9bb942e`) | Baseline | yes |
 | ~13:30 | Fixture: revenue tie-out diff item split into two versions with their own quotes (commit `9820c6c`) | None for units 01–02 (values only, same shape); unit 07 renders multi-version tie-outs | yes |
+| ~15:00 | Fixture: S-1/A No. 2 `price_range_high` $28.00 metric added (commit `0e2cee1`) | Football field now draws the full S-1/A range; no code change | yes |
 
 ## How to Check (read-only)
 

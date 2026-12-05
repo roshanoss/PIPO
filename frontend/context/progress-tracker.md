@@ -38,7 +38,6 @@ Flow-first order (team decision 2026-12-05): make every screen work end to end w
 ## Open Questions
 
 - Resolving a peer item directly from the queue (backend allows it) still leaves the peer `proposed`; the queue card links to Peers for the real decision. Fine for the demo; revisit if judges try it.
-- Extraction gap (Koushik): the S-1/A (Nov 10) passage says "between $26.00 and $28.00 per share", but the fixture only has the $26.00 low (diff item). The football field shows "high not in extracted data" rather than inventing $28.00.
 - `valuation.actualIpoPrice` has no `Source`, so the reveal line cannot open a passage. Ask Koushik for a sourced metric (e.g. the 424B4 price) before unit 06.
 - API mode: `getRunBundle` calls `GET /runs/:id`, which is not in the endpoint map (the backend exposes per-resource routes). Unit 10 must either compose the bundle from those routes or ask Hide for a bundle endpoint.
 - Share counts are formatted as `152.4M shares`; `ui-context.md` does not define a share format. Confirm.
