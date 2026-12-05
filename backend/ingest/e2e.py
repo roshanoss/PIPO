@@ -167,35 +167,46 @@ def _table_debt_metric(chunks, entity: str, period: str):
     """Read a Total debt row deterministically when the model missed the table value."""
     for passage in chunks:
         text = passage.text
-        match = re.search(r"total debt", text, re.I)
-        if not match:
-            continue
-        line_start = text.rfind("\n", 0, match.start())
-        line_start = 0 if line_start < 0 else line_start
-        window = text[line_start : line_start + 700]
-        numbers = list(re.finditer(r"\d[\d,]{2,}", window))
-        if not numbers:
-            continue
-        positive = [item for item in numbers if float(item.group(0).replace(",", "")) > 0]
-        chosen = positive[0] if positive else numbers[0]
-        value = float(chosen.group(0).replace(",", ""))
-        lowered = text.casefold()
-        unit = "USD_thousands" if "in thousands" in lowered else "USD_millions" if "in millions" in lowered else "USD"
-        quote = window[: chosen.end()].strip()
-        candidate = Metric(
-            id="met_total_debt_table",
-            entity=entity,
-            name="total_debt",
-            value=value,
-            unit=unit,
-            period=period,
-            source=Source(filingId=passage.filingId, passageId=passage.id, quote=quote),
-            verified=False,
-            status="needs_review",
-        )
-        verified = verify_metric(candidate, [passage])
-        if verified.verified:
-            return verified
+        lines = text.splitlines()
+        for index, line in enumerate(lines):
+            if not re.search(r"total debt", line, re.I):
+                continue
+            row = [line]
+            for following in lines[index + 1 : index + 4]:
+                stripped = following.strip()
+                if not stripped:
+                    continue
+                # A line starting with a label is the next row, not this row's
+                # value. Do not let its number verify as this row's debt.
+                if re.match(r"^[^0-9]*[A-Za-z]", stripped):
+                    break
+                row.append(stripped)
+                if re.search(r"\d", stripped):
+                    break
+            row_text = "\n".join(row)
+            numbers = list(re.finditer(r"\d[\d,]{2,}", row_text))
+            if not numbers:
+                continue
+            positive = [item for item in numbers if float(item.group(0).replace(",", "")) > 0]
+            chosen = positive[0] if positive else numbers[0]
+            value = float(chosen.group(0).replace(",", ""))
+            lowered = text.casefold()
+            unit = "USD_thousands" if "in thousands" in lowered else "USD_millions" if "in millions" in lowered else "USD"
+            quote = row_text[: chosen.end()].strip()
+            candidate = Metric(
+                id="met_total_debt_table",
+                entity=entity,
+                name="total_debt",
+                value=value,
+                unit=unit,
+                period=period,
+                source=Source(filingId=passage.filingId, passageId=passage.id, quote=quote),
+                verified=False,
+                status="needs_review",
+            )
+            verified = verify_metric(candidate, [passage])
+            if verified.verified:
+                return verified
     return None
 
 

@@ -72,6 +72,16 @@ def test_table_debt_fallback_reads_a_verified_row():
     assert metric.unit == "USD_thousands"
 
 
+def test_table_debt_fallback_does_not_borrow_the_next_row():
+    passage = SimpleNamespace(
+        id="p1",
+        filingId="f1",
+        charStart=0,
+        text="Total debt ..................\n\nTotal liabilities 999,999\n",
+    )
+    assert e2e._table_debt_metric([passage], "Target", "2025-03-31") is None
+
+
 def test_target_latest_inputs_repairs_latest_cash_and_debt(monkeypatch):
     old_metrics = [
         metric("cash_and_equivalents", 487.0, "USD_millions", "2024-12-31"),
