@@ -49,10 +49,11 @@ backend/valuation/               valuation feature
   tests/fixtures/                golden payload and fixture checksum pin
 ```
 
-The shared integration contract is this file; there is no root-level workflow or
-configuration owned by this workstream. Tests, fixtures and requirements sit beside
-the feature they exercise, and the verification command checks that changed paths
-stay inside the three directories.
+The shared integration contract is this file. Tests, fixtures and package-specific
+requirements sit beside the feature they exercise. The root `requirements.txt` also
+lists the runtime packages the deployment image needs (`beautifulsoup4`, `lxml`,
+`archil` and `google-genai`); the verification command allows that one file in
+addition to the three feature directories.
 
 ## Ingest flow
 

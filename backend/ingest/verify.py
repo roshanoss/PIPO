@@ -31,6 +31,9 @@ GOLDEN_PAYLOAD = Path(__file__).resolve().parents[1] / "valuation" / "tests" / "
 EXPECTED_IDENTITY = "roshanoss <214024362+roshanoss@users.noreply.github.com>"
 EXPECTED_FIXTURE_SHA = "5d91989a2232a93b6654902aa6f4ac224e51969280dcb135b967b78484ac08e5"
 ALLOWED_PREFIXES = ("backend/ingest/", "backend/peers/", "backend/valuation/")
+# The deployment image installs the root requirements; keep the four runtime
+# packages that ingest, peers and valuation import in that one list as well.
+ALLOWED_ROOT_FILES = {"requirements.txt"}
 DENY_TOKENS = (
     "codebuff",
     "co-authored-by",
@@ -100,7 +103,12 @@ def _changed_paths() -> list[str]:
 
 
 def _outside_scope(paths: list[str]) -> list[str]:
-    return [path for path in paths if not any(path.startswith(prefix) for prefix in ALLOWED_PREFIXES)]
+    return [
+        path
+        for path in paths
+        if not any(path.startswith(prefix) for prefix in ALLOWED_PREFIXES)
+        and path not in ALLOWED_ROOT_FILES
+    ]
 
 
 def gate_authorship() -> tuple[str, str]:
@@ -168,7 +176,7 @@ def gate_contracts() -> tuple[str, str]:
     for field in ("impliedPricePerShare", "peerMultiples", "unsupportedReason", "actualIpoPrice"):
         if field not in ts:
             return FAIL, f"schemas.ts is missing {field}"
-    return PASS, "contracts compile; fixture quotes trace; changes confined to ingest/peers/valuation"
+    return PASS, "contracts compile; fixture quotes trace; changes confined to ingest/peers/valuation and root requirements"
 
 
 def _fake_edgar():
