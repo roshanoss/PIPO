@@ -69,7 +69,10 @@ export function ValuationPanel({ runId }: Props) {
               Valuation
             </h2>
             <p className="mt-1 text-[14px]/[20px] text-ink-muted">
-              {methodLabels[valuation.method]} · {approvedPeers} approved peers
+              {methodLabels[valuation.method]} ·{" "}
+              {approvedPeers > 0
+                ? `${approvedPeers} approved peers`
+                : `${valuation.peerMultiples.length} peers · pending analyst approval`}
             </p>
           </div>
           <div className="flex items-center gap-4">

@@ -36,16 +36,38 @@ function formatShares(value: number): string {
   return `${sign(value)}${grouped.format(abs)} shares`;
 }
 
+const MILLION = 1e6;
+// Plain-dollar values below this are prices ($33.00); above it, totals ($9.2M).
+const PRICE_CEILING_USD = 1000;
+
+// value is in plain USD: 33 → $33.00, 9_200_000 → $9.2M, 1.9e9 → $1.90B
+function formatUsd(value: number): string {
+  const abs = Math.abs(value);
+  if (abs >= MILLION) return formatUsdMillions(value / MILLION);
+  if (abs >= PRICE_CEILING_USD) return `${sign(value)}$${grouped.format(Math.round(abs))}`;
+  return `${sign(value)}$${twoDecimals.format(abs)}`;
+}
+
 const warnedUnits = new Set<string>();
 
 export function formatMetric(value: number, unit: string): string {
   switch (unit) {
     case "USD_millions":
       return formatUsdMillions(value);
+    case "USD_billions":
+      return formatUsdMillions(value * 1000);
+    case "USD_thousands":
+      return formatUsd(value * 1000);
+    case "USD":
+      return formatUsd(value);
     case "USD_per_share":
       return `${sign(value)}$${twoDecimals.format(Math.abs(value))}`;
     case "shares":
       return formatShares(value);
+    case "percent":
+      return `${sign(value)}${oneDecimal.format(Math.abs(value))}%`;
+    case "count":
+      return `${sign(value)}${grouped.format(Math.abs(value))}`;
     default:
       if (!warnedUnits.has(unit)) {
         warnedUnits.add(unit);
