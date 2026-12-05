@@ -32,7 +32,7 @@ Deployed API URL: not yet. Railway config is on main (`railway.toml`); `.env.exa
 
 No `GET /runs/:id` bundle endpoint exists; `lib/api.ts` `getRunBundle` must compose the bundle from the per-resource routes in unit 10 (or ask Hide for one). Response shapes of the stubs are not yet checked against `shared/schemas.ts`.
 
-Last pull: 2026-12-05, origin/main `9820c6c`. Also new on main: root `AGENTS.md` (team rules: small commits straight to main, pull before push).
+Last pull: 2026-12-05, origin/main `94fd901` (env-file key loading + Archil client; new backend-only routes `GET /` and `GET /archil`; no `shared/` change). Also new on main: root `AGENTS.md` (team rules: small commits straight to main, pull before push).
 
 ## Contract Change Log
 
