@@ -19,6 +19,45 @@ def test_latest_balance_date_is_none_without_an_iso_period():
     assert _latest_balance_date([SimpleNamespace(period="FY2025"), SimpleNamespace(period=None)]) is None
 
 
+def test_share_quote_fallback_accepts_number_and_keyword_on_one_line():
+    passage = SimpleNamespace(
+        id="p1",
+        filingId="f1",
+        charStart=0,
+        text="487,460,903 shares of Class A common stock outstanding after this offering.",
+    )
+    unverified = metric(
+        "shares_outstanding_post_ipo",
+        487460903,
+        "shares",
+        "IPO",
+        verified=False,
+        quote="not the right quote",
+    )
+    [fixed] = e2e._reattach_quotes([unverified], [passage])
+    assert fixed.verified
+    assert "487,460,903 shares" in fixed.source.quote
+
+
+def test_share_quote_fallback_rejects_a_number_on_an_unrelated_line():
+    passage = SimpleNamespace(
+        id="p1",
+        filingId="f1",
+        charStart=0,
+        text="487,460,903\nshares of Class A common stock outstanding after this offering.",
+    )
+    unverified = metric(
+        "shares_outstanding_post_ipo",
+        487460903,
+        "shares",
+        "IPO",
+        verified=False,
+        quote="not the right quote",
+    )
+    [fixed] = e2e._reattach_quotes([unverified], [passage])
+    assert not fixed.verified
+
+
 def test_target_latest_inputs_repairs_latest_cash_and_debt(monkeypatch):
     old_metrics = [
         metric("cash_and_equivalents", 487.0, "USD_millions", "2024-12-31"),
