@@ -164,6 +164,17 @@ def test_seed_target_is_never_a_peer():
     assert all(peer.cik != TARGET["cik"] for peer in result["peers"])
 
 
+def test_target_cik_is_excluded_from_any_position_in_a_multi_cik_row():
+    rows, profiles = data()
+    multi = row("0000001010", "Multi Cik Co", "MCIK", "7372", "2025-02-01", "0000001010-25-000001")
+    multi["_source"]["ciks"] = ["0000001010", TARGET["cik"]]
+    profiles["0000001010"] = submissions(
+        "0000001010", "Multi Cik Co", "7372", "MCIK", "2025-02-01", "0000001010-25-000001"
+    )
+    result, _ = run(rows=rows + [multi], profiles=profiles)
+    assert all(peer.cik != "0000001010" for peer in result["peers"])
+
+
 def test_exclusions_are_counted_with_reasons():
     result, _ = run()
     counts = {item["reason"]: item["count"] for item in result["excluded"]}

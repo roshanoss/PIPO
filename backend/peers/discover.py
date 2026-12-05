@@ -177,13 +177,13 @@ def _candidate_from_hit(
     excluded: dict[str, Excluded],
 ) -> Optional[Candidate]:
     source = hit.get("_source") or {}
-    ciks = source.get("ciks") or []
+    ciks = [edgar.normalize_cik(str(value)) for value in source.get("ciks") or [] if str(value).strip()]
     if not ciks:
         _exclude(excluded, "missing_cik")
         return None
-    cik = edgar.normalize_cik(ciks[0])
-    if cik == target_cik:
+    if target_cik in ciks:
         return None
+    cik = ciks[0]
     sics = [str(value).strip() for value in source.get("sics") or [] if str(value).strip()]
     display = (source.get("display_names") or [""])[0]
     company, ticker = _split_display(display)
