@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Build: units 01–09 done; unit 11 motion pass and production 3D cleanup done. Unit 10 (API wiring) blocked on `GET /runs/{id}` from Hide.
+- Build: units 01–09 done; unit 11 motion pass and production 3D cleanup done. Unit 10 (API wiring) has its `GET /runs/{id}` bundle endpoint and is blocked only on the deployed Railway URL.
 
 ## Current Goal
 
@@ -37,7 +37,7 @@ Update this file after every meaningful implementation change.
 
 Flow-first order (team decision 2026-12-05): make every screen work end to end with clean, plain UI first; wire the backend when Roshan's modules land; visual polish (animation, beam, bell, maybe 3D) last.
 
-1. Unit 10 API wiring: needs `GET /runs/{id}` (full RunBundle) from Hide and the Railway URL.
+1. Unit 10 API wiring: `GET /runs/{id}` (full RunBundle) shipped at `e3ce7f8`; needs the Railway URL, then SSE wiring and a live end-to-end check.
 2. Unit 11 rest: walk the demo script for the video (states, spacing, timing); progress-feed orb if time.
 
 ## Open Questions
@@ -45,7 +45,7 @@ Flow-first order (team decision 2026-12-05): make every screen work end to end w
 - Which two other pre-warmed companies go on the start page chips? Only Northwind (fixture) exists today.
 - Run events (`GET /runs/:id/events`, SSE) have shape `{id, runId, stage, message, at}` in `backend/core`, but no type in `shared/schemas.ts`. Unit 10 will add a frontend Zod schema unless the team adds it to the contract.
 - Resolving a peer item directly from the queue (backend allows it) still leaves the peer `proposed`; the queue card links to Peers for the real decision. Fine for the demo; revisit if judges try it.
-- API mode: `getRunBundle` calls `GET /runs/:id`, which is not in the endpoint map (the backend exposes per-resource routes). Unit 10 must either compose the bundle from those routes or ask Hide for a bundle endpoint.
+- API mode: `getRunBundle` already calls `GET /runs/:id`; Hide shipped the matching full-bundle route at `e3ce7f8`. Live verification awaits the Railway URL.
 - Share counts are formatted as `152.4M shares`; `ui-context.md` does not define a share format. Confirm.
 - Spec 01 asks for Tailwind colors `link-underline` (`--accent-link-underline`), `info` (`--state-info`) and `chart-4`, but `ui-context.md` defines no such tokens. Left out of unit 01; add the tokens to `ui-context.md` first if they are needed.
 - Can pre-written code be brought to the hackathon? (ask in #ask-organizers)

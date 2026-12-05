@@ -18,6 +18,7 @@ Status: `fixture` (use `run_demo.json`) → `stub` (API exists, returns fixture 
 | Endpoint | Status | Notes |
 | --- | --- | --- |
 | `POST /runs` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
+| `GET /runs/:id` | stub | `backend/core/app.py`; returns the full `RunBundle` once the run is ready |
 | `GET /runs/:id/events` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
 | `GET /runs/:id/peers` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
 | `POST /peers/:id/decision` | stub | `backend/core/app.py`; serves the fixture while `USE_FIXTURES=1` |
@@ -30,11 +31,11 @@ Status: `fixture` (use `run_demo.json`) → `stub` (API exists, returns fixture 
 
 Deployed API URL: not yet. Railway config is on main (`railway.toml`); `.env.example` says to set `NEXT_PUBLIC_API_URL` in Vercel to the Railway URL once deployed.
 
-Routes in `backend/core/app.py` (checked at `0e41dc0`): `POST /runs` (starts `orchestrate` in the background), `GET /runs/{id}/events` (SSE), `/peers`, `POST /peers/{id}/decision`, `/valuation` (404 "valuation not ready" until the pipeline saves it), `/diff`, `/queue`, `POST /queue/{id}/resolve`, `POST /runs/{id}/export` (409 `{openCount, message}`), `GET /passages/{id}` (no filing attached), plus `/`, `/health`, `/archil`. CORS allows `*`.
+Routes in `backend/core/app.py` (checked at `e3ce7f8`): `POST /runs` (starts `orchestrate` in the background), `GET /runs/{id}` (full `RunBundle`; 404 until ready), `GET /runs/{id}/events` (SSE), `/peers`, `POST /peers/{id}/decision`, `/valuation` (404 "valuation not ready" until the pipeline saves it), `/diff`, `/queue`, `POST /queue/{id}/resolve`, `POST /runs/{id}/export` (409 `{openCount, message}`), `GET /passages/{id}` (no filing attached), plus `/`, `/health`, `/archil`. CORS allows `*`.
 
-Gaps for unit 10: no `GET /runs/{id}` (run and its stage), no metrics list, no filings list. The frontend needs all three (header, valuation inputs, review subjects, drawer filing row). Simplest fix: ask Hide for `GET /runs/{id}` returning the full `RunBundle` (the store already holds every slice). Without it the frontend can only compose peers, valuation, diff and queue.
+Gaps for unit 10: the full `RunBundle` endpoint is now shipped. A deployed Railway URL is still required before the frontend can set `NEXT_PUBLIC_API_URL`, add and validate the SSE client, and test the live flow end to end.
 
-Last pull: 2026-12-05, origin/main `351bf10`: backend-only resilience changes (`f4d602b` skips local Cognee so peer recall cannot hang; `351bf10` adds Gemini extraction rate-limit retries); no `shared/` or route changes. Still no `GET /runs/{id}` or deployed API URL. Earlier: `0e41dc0` (Roshan's PRs #10–#12: target CIK excluded from peer rows in any position, fixture pin read from one checksum file), `65f653c` (Koushik sourced the actual IPO price with a 424B4 `ipo_price` metric, a52bd19; PR #9), `24dafef` (PRs #6–#8), `e25729e`. Roshan's modules (PR #5): `backend/ingest`, `backend/peers`, `backend/valuation`. Correction: `backend/core/orchestrator.py` already loads them (and `backend/agents` extract/diff) via `importlib` when `USE_FIXTURES=0`; with the default `USE_FIXTURES=1` the API serves the fixture through the real routes.
+Last pull: 2026-12-05, origin/main `e3ce7f8`: Hide added `GET /runs/{id}` returning the full `RunBundle` and labels failed live runs; backend only, no `shared/` changes. Still no deployed API URL. Earlier: `351bf10` (Gemini extraction rate-limit retries), `f4d602b` (skip local Cognee so peer recall cannot hang), `0e41dc0` (Roshan's PRs #10–#12), `65f653c` (sourced actual IPO price; PR #9), `24dafef` (PRs #6–#8), `e25729e`. Roshan's modules (PR #5): `backend/ingest`, `backend/peers`, `backend/valuation`. Correction: `backend/core/orchestrator.py` already loads them (and `backend/agents` extract/diff) via `importlib` when `USE_FIXTURES=0`; with the default `USE_FIXTURES=1` the API serves the fixture through the real routes.
 
 ## Contract Change Log
 
