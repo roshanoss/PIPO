@@ -2,57 +2,56 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* PIPO is dark only: tokens live under :root, there is no .dark block. */
+/* Analyst workspace */
 
 :root {
+  color-scheme: light;
   /* Surfaces */
-  --bg-base: #090b0e;
-  --bg-surface: #0f1216;
-  --bg-elevated: #151920;
-  --bg-muted: #1c2129;
-  --bg-hover: #1a1f27;
-  --bg-selected: #212835;
+  --bg-base: #edf3f5;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-muted: #edf3f4;
+  --bg-hover: #e7f2f1;
+  --bg-selected: #dceeed;
 
   /* Text */
-  --text-primary: #eceff3;
-  --text-secondary: #c3c9d2;
-  --text-muted: #8a93a1;
-  --text-faint: #5a6270;
+  --text-primary: #152f42;
+  --text-secondary: #354f60;
+  --text-muted: #506977;
+  --text-faint: #627987;
 
   /* Accent */
-  --accent-primary: #7cc4ff;
-  --accent-on-primary: #06121f;
-  --accent-glow: rgba(124, 196, 255, 0.35);
+  --accent-primary: #00675f;
+  --accent-on-primary: #ffffff;
+  --accent-glow: rgba(0, 103, 95, 0.18);
 
   /* Borders */
-  --border-default: #262c36;
-  --border-subtle: #1d222a;
-  --border-focus: #7cc4ff;
+  --border-default: #c5d5da;
+  --border-subtle: #dbe5e7;
+  --border-focus: #00675f;
 
   /* States */
-  --state-success: #5fd39a;
-  --state-success-bg: rgba(95, 211, 154, 0.12);
-  --state-warning: #f2b65a;
-  --state-warning-bg: rgba(242, 182, 90, 0.12);
-  --state-error: #ff7a7a;
-  --state-error-bg: rgba(255, 122, 122, 0.12);
-  --state-info-bg: rgba(124, 196, 255, 0.16);
+  --state-success: #17684c;
+  --state-success-bg: #e1f3e9;
+  --state-warning: #805112;
+  --state-warning-bg: #fff0d2;
+  --state-error: #a93442;
+  --state-error-bg: #fbe8ea;
+  --state-info-bg: #daf0ef;
 
   /* Data */
-  --data-positive: #5fd39a;
-  --data-negative: #ff7a7a;
+  --data-positive: #17684c;
+  --data-negative: #a93442;
 
   /* Chart */
-  --chart-1: #7cc4ff;
-  --chart-2: #b79cff;
-  --chart-3: #6fd3c4;
-  --chart-actual: #f5d76e;
-  --chart-grid: #20262f;
+  --chart-1: #5059ae;
+  --chart-2: #00786d;
+  --chart-3: #347fa2;
+  --chart-actual: #995707;
+  --chart-grid: #bfcfd6;
 
   /* Elevation */
-  /* Dark-theme elevation: a faint top highlight plus a deep, soft drop. */
-  --shadow-container: inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 48px -16px rgba(0, 0, 0, 0.55);
+  --shadow-container: 0 1px 3px rgb(31 62 76 / 6%), 0 18px 48px -24px rgb(31 62 76 / 23%);
 
   /* shadcn variables, pointed at PIPO tokens */
   --radius: 0.75rem;

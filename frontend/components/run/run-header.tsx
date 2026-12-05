@@ -44,7 +44,7 @@ export function RunHeader({ runId }: Props) {
   const ModeIcon = run.mode === "backtest" ? History : Radio;
 
   return (
-    <header className="flex items-end justify-between gap-8 px-8 pt-8 pb-6">
+    <header className="flex items-end justify-between gap-8 rounded-t-2xl border-t-4 border-brand bg-linear-to-r from-info-bg via-surface to-surface px-8 pt-7 pb-6">
       <div className="min-w-0">
         <p className="font-mono text-[12px]/[16px] text-ink-muted">{run.id}</p>
         <h1 className="mt-2 font-display text-[40px]/[48px] tracking-[-0.01em] text-ink">

@@ -46,13 +46,13 @@ Plus the **source drawer**: a right-side panel that fetches `GET /passages/:id` 
 
 - The 7 screens and the source drawer above
 - Fixture mode (no backend) and API mode (`NEXT_PUBLIC_API_URL` set)
-- Dark theme, framer-motion, laptop screen size for the demo video
+- Light theme, animated run tabs and laptop layout for the demo video
 
 ### Out of Scope
 
 - Any backend logic, data fetching from SEC, or valuation math
 - Editing `shared/` or `backend/`
-- 3D, light theme, mobile layouts, auth
+- Mobile layouts and auth
 
 ## Success Criteria (team "Done when")
 

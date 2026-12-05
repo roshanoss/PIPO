@@ -16,13 +16,13 @@ PIPO estimates a company's IPO value from recent-IPO peers and shows what change
 
 ## Brand Personality
 
-Precise, calm, cinematic. A dark finance console where numbers stay crisp and still, and motion carries the drama only at meaningful moments (agent working, source revealed, queue cleared, real IPO price dropping in). Confidence comes from traceability, not decoration.
+A light analyst workspace with navy text, teal controls and distinct chart colors. Motion marks navigation, review progress and the reveal.
 
 ## Anti-references
 
 - Neon crypto dashboards: multiple glowing hues, glow on body text, gradients behind tables.
 - Generic SaaS admin templates and default shadcn look.
-- 3D, light theme, mobile layouts (out of scope).
+- Layouts that hide evidence or require horizontal scrolling on the demo laptop.
 - Animation that delays reading a number.
 
 ## Design Principles

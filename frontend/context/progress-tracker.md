@@ -12,6 +12,8 @@ Update this file after every meaningful implementation change.
 
 ## Completed
 
+- Unit 12: Joey requested a light analyst workspace. Light surfaces, navy type, teal controls and separate chart colors now carry across the fixture demo. The run tabs use beUI SharedLayoutBg alongside the existing TextShimmer and Confetti.
+
 - Unit 10 frontend wiring: the existing bundle GET is joined by a run-scoped SSE subscription with event validation, replay deduplication and cache refresh. Fixture mode skips the connection. Railway verification remains pending.
 
 - Unit 11 production correction, 2026-12-05: replaced all drei `Html` labels in both 3D views with in-canvas `Text`. This removes the React `removeChild` errors reproduced when unmounting the canvases in an optimized build. Re-ran the full 1280×800 demo flow; both 3D views render cleanly, source drawer and export/reveal work, lint and production build pass, and the production console has no errors (React Three Fiber still logs its upstream `THREE.Clock` deprecation warning).

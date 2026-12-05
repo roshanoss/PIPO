@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SharedLayoutBg } from "@/components/motion/shared-layout-bg";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   Activity,
@@ -38,7 +39,7 @@ export function RunTabs({ openCount }: Props) {
 
   return (
     <nav aria-label="Run sections" className="border-b border-line-subtle px-8">
-      <ul className="-mb-px flex gap-6">
+      <SharedLayoutBg as="ul" inset={5} className="-mb-px flex-row gap-6" pillContainerClassName="inset-y-1" pillClassName="rounded-md bg-selected">
         {runTabs.map(({ id, label, icon: Icon }) => {
           const isActive = id === active;
           return (
@@ -71,7 +72,7 @@ export function RunTabs({ openCount }: Props) {
             </li>
           );
         })}
-      </ul>
+      </SharedLayoutBg>
     </nav>
   );
 }

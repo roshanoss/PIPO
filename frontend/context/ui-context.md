@@ -2,50 +2,7 @@
 
 ## Theme
 
-Dark only. Hackathon edition: a dark, cinematic finance console built to impress in a 90-second demo, while staying restrained and readable. Deep near-black layered surfaces, cool grey text, one luminous accent, and glow used only to mark meaning (agent working, verified, flagged, revealed). Numbers stay crisp and calm; the drama lives in motion. Trust is visible: every number is clickable and opens its highlighted source.
-
-A light, Rogo-style version exists outside this repo for after the hackathon. Do not use it now.
-
-Avoid: neon overload, more than one accent hue, glow on body text, gradients behind tables, animation that delays reading a number, 3D (out of scope per the team plan).
-
-## Colors
-
-All components must use these tokens — no hardcoded hex values, no Tailwind palette colors.
-
-| Role | CSS Variable | Value |
-| --- | --- | --- |
-| Page background | `--bg-base` | `#090B0E` |
-| Main surface | `--bg-surface` | `#0F1216` |
-| Card / drawer / popover | `--bg-elevated` | `#151920` |
-| Inactive pill, table header, nested area | `--bg-muted` | `#1C2129` |
-| Hovered row | `--bg-hover` | `#1A1F27` |
-| Selected row | `--bg-selected` | `#212835` |
-| Primary text (titles, numbers) | `--text-primary` | `#ECEFF3` |
-| Secondary text | `--text-secondary` | `#C3C9D2` |
-| Muted text (labels, headers) | `--text-muted` | `#8A93A1` |
-| Faint text (disabled, axis labels) | `--text-faint` | `#5A6270` |
-| Primary accent (buttons, focus, active tab, links) | `--accent-primary` | `#7CC4FF` |
-| Text on primary accent | `--accent-on-primary` | `#06121F` |
-| Accent glow (agent working, highlights) | `--accent-glow` | `rgba(124,196,255,0.35)` |
-| Border (cards, inputs) | `--border-default` | `#262C36` |
-| Separator (table rows, dividers) | `--border-subtle` | `#1D222A` |
-| Focus ring | `--border-focus` | `#7CC4FF` |
-| Verified / approved | `--state-success` | `#5FD39A` |
-| Verified background | `--state-success-bg` | `rgba(95,211,154,0.12)` |
-| Needs review / warning | `--state-warning` | `#F2B65A` |
-| Warning background | `--state-warning-bg` | `rgba(242,182,90,0.12)` |
-| Tie-out fail / rejected / error | `--state-error` | `#FF7A7A` |
-| Error background | `--state-error-bg` | `rgba(255,122,122,0.12)` |
-| Source highlight background | `--state-info-bg` | `rgba(124,196,255,0.16)` |
-| Positive delta | `--data-positive` | `#5FD39A` |
-| Negative delta | `--data-negative` | `#FF7A7A` |
-| Chart: peer-implied range | `--chart-1` | `#7CC4FF` |
-| Chart: filed price range (S-1/A) | `--chart-2` | `#B79CFF` |
-| Chart: secondary series | `--chart-3` | `#6FD3C4` |
-| Chart: actual IPO price line | `--chart-actual` | `#F5D76E` |
-| Chart gridline | `--chart-grid` | `#20262F` |
-
-Tailwind utility names (defined in `app/globals.css` via `@theme inline`): `page`, `surface`, `elevated`, `subtle`, `hover`, `selected`, `ink`, `ink-secondary`, `ink-muted`, `ink-faint`, `brand`, `on-brand`, `line`, `line-subtle`, `focus`, `success`/`success-bg`, `warning`/`warning-bg`, `error`/`error-bg`, `info-bg`, `positive`, `negative`, `chart-1`…`chart-3`, `chart-actual`, `chart-grid`. Glow is a shadow token: `shadow-glow` = `0 0 24px var(--accent-glow)`. Surface elevation is `shadow-container` = faint top highlight `inset 0 1px 0 rgba(255,255,255,0.04)` plus a deep soft drop (`0 1px 2px rgba(0,0,0,0.4), 0 24px 48px -16px rgba(0,0,0,0.55)`).
+The default analyst workspace uses navy text on white surfaces with a pale blue-grey page and teal navigation. Use the semantic palette in `app/globals.css` for exact colors and elevation. Estimated ranges are indigo, filed ranges teal, and the IPO reveal amber. Keep text labels, shapes and hatching so meaning survives a monochrome printout.
 
 Domain rules:
 

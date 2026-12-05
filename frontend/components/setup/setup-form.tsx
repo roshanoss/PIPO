@@ -58,7 +58,7 @@ export function SetupForm() {
             required
             value={asOf}
             onChange={(event) => setAsOf(event.target.value)}
-            className={`${inputClass} [color-scheme:dark]`}
+            className={inputClass}
           />
         </Field>
 
