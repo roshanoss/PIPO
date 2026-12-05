@@ -16,6 +16,13 @@ The public site walks through a prepared company, so a judge can click the full 
 
 *Start a backtest from the public site. No API key required.*
 
+## Team
+
+- **Joey** built the interface.
+- **Roshan** built filing ingest, peer discovery, and valuation.
+- **Koushik** built extraction, the amendment diff, and the shared filing contracts.
+- **Hide** built the API, the run orchestrator, the review queue, and the export gate.
+
 ## 📊 What you get
 
 - A peer-implied price range, shown next to the range printed in the filing.
@@ -146,5 +153,3 @@ A person approves or rejects a peer at `POST /peers/{peer_id}/decision`, and res
 ## 🗽 Hackathon
 
 Agentic Finance Hack, New York, December 5, 2026. Prompt: build finance agents that can act safely and earn trust.
-
-Joey built the interface. Roshan built filing ingest, peer discovery, and valuation. Koushik built extraction and the amendment diff. Hide built the API, the run orchestrator, and the review gate.
