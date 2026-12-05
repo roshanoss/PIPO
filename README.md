@@ -8,7 +8,15 @@ Built for equity-capital-markets and IPO advisory teams who have to defend a pri
 
 The public site walks through a prepared company, so a judge can click the full path without API keys.
 
-## What you get
+![Northwind Ledger price range beside the filed range](docs/readme/valuation.jpg)
+
+*The peer-implied range sits beside the ranges in the S-1 and S-1/A. The real IPO price stays hidden until the review queue is clear.*
+
+![PIPO start screen](docs/readme/setup.jpg)
+
+*Start a backtest from the public site. No API key required.*
+
+## 📊 What you get
 
 - A peer-implied price range, shown next to the range printed in the filing.
 - A backtest against the real IPO price when the company has already listed. Before pricing, the range stands on its own.
@@ -16,7 +24,7 @@ The public site walks through a prepared company, so a judge can click the full 
 - Changes between the S-1 and each S-1/A, including tie-out failures, in one table.
 - Export locked until the review queue is empty. Each resolution records who decided, what they decided, and when.
 
-## Why a number is allowed to ship
+## 🔒 Why a number is allowed to ship
 
 - The model never does the arithmetic. Valuation math is Python.
 - A metric is verified only when its quote is in the source passage and the number parses from that quote.
@@ -24,18 +32,18 @@ The public site walks through a prepared company, so a judge can click the full 
 - A peer must have listed before the company’s first S-1.
 - A failed live step stops the run. It does not quietly substitute another result.
 
-## Try the demo
+## ▶️ Try the demo
 
 On the live site, or locally with no keys:
 
-1. Start a company in backtest mode. The prepared company is Northwind Ledger, Inc.
+1. Start a company in backtest mode. The prepared companies are Northwind Ledger, Inc. and Figma, Inc.
 2. Read each proposed peer, then approve or reject it.
 3. Open the price range. Click a number to see the highlighted source.
 4. Open Changes and read a flagged amendment or a tie-out failure.
 5. Choose Export. It stays blocked and shows how many review items are still open.
 6. Clear the queue. Export opens, and in a backtest the real IPO price lands on the range.
 
-## Run it yourself
+## 🛠️ Run it yourself
 
 The interface and the API can run separately. The interface, with no API configured, serves the same prepared company as the public demo.
 
@@ -97,7 +105,7 @@ curl -s -X POST http://127.0.0.1:8000/runs \
 
 `GET /runs/{run_id}` returns the full run once it is ready. `POST /runs/{run_id}/export` returns 409, with the open count, while any review item is open.
 
-## How a run moves
+## 🔀 How a run moves
 
 Each stage is emitted on `GET /runs/{run_id}/events` for the progress screen.
 
@@ -135,7 +143,7 @@ A person approves or rejects a peer at `POST /peers/{peer_id}/decision`, and res
 | `backend/agents/` | Metric extraction and the S-1 versus S-1/A diff. |
 | `shared/` | Schemas and the prepared demo fixture. |
 
-## Hackathon
+## 🗽 Hackathon
 
 Agentic Finance Hack, New York, December 5, 2026. Prompt: build finance agents that can act safely and earn trust.
 
