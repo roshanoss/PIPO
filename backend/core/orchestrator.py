@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 
 from shared.schemas import DiffItem, Metric, Peer, ReviewItem, Run, RunBundle
 
+from backend.core.archil_client import connect as archil_connect
 from backend.core.db import Store, get_store
 from backend.core.fixtures import adapt, load_bundle
 from backend.core.memory import recall_rejection
@@ -175,6 +176,12 @@ async def orchestrate(run_id: str, store: Store | None = None) -> None:
             notes[peer.id] = prior
 
     for stage, message in _STAGES:
+        if stage == "valued":
+            archil = archil_connect()
+            if archil.get("connected"):
+                message = f"{message} Archil connected in {archil['region']}."
+            else:
+                message = f"{message} Archil not connected: {archil.get('reason', 'unknown')}."
         _emit(store, run_id, stage, message)
 
     store.save_filings(run_id, _with_run([row.model_dump() for row in bundle.filings], run_id))
