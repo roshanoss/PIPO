@@ -165,34 +165,63 @@ def _complete_inputs(client: Any, chunks, entity: str, metrics, all_chunks=None)
 
 def _table_debt_metric(chunks, entity: str, period: str):
     """Read a Total debt row deterministically when the model missed the table value."""
+    number_re = re.compile(r"\d[\d,]{2,}")
     for passage in chunks:
         text = passage.text
-        lines = text.splitlines()
+        lines = text.splitlines(keepends=True)
+        offsets = []
+        cursor = 0
+        for line in lines:
+            offsets.append(cursor)
+            cursor += len(line)
         for index, line in enumerate(lines):
-            if not re.search(r"total debt", line, re.I):
+            label = re.search(r"total debt", line, re.I)
+            if not label:
                 continue
-            row = [line]
-            for following in lines[index + 1 : index + 4]:
-                stripped = following.strip()
-                if not stripped:
+            before = line[: label.start()]
+            after = line[label.end() :]
+            value_text = ""
+            value_offset = 0
+            if number_re.search(before):
+                # Extracted tables often place the previous row's numbers before
+                # this row's label. The current debt value is the next value line.
+                for next_index in range(index + 1, min(index + 4, len(lines))):
+                    next_line = lines[next_index]
+                    next_label = re.search(r"[A-Za-z]{3,}", next_line)
+                    candidate_text = next_line[: next_label.start()] if next_label else next_line
+                    number = number_re.search(candidate_text)
+                    if number:
+                        value_text = candidate_text
+                        value_offset = offsets[next_index] + number.start()
+                        chosen = number
+                        break
+                if not value_text:
                     continue
-                # A line starting with a label is the next row, not this row's
-                # value. Do not let its number verify as this row's debt.
-                if re.match(r"^[^0-9]*[A-Za-z]", stripped):
-                    break
-                row.append(stripped)
-                if re.search(r"\d", stripped):
-                    break
-            row_text = "\n".join(row)
-            numbers = list(re.finditer(r"\d[\d,]{2,}", row_text))
-            if not numbers:
-                continue
-            positive = [item for item in numbers if float(item.group(0).replace(",", "")) > 0]
-            chosen = positive[0] if positive else numbers[0]
+            else:
+                number = number_re.search(after)
+                if number:
+                    value_text = after
+                    value_offset = offsets[index] + label.end() + number.start()
+                    chosen = number
+                else:
+                    for next_index in range(index + 1, min(index + 4, len(lines))):
+                        next_line = lines[next_index]
+                        next_label = re.search(r"[A-Za-z]{3,}", next_line)
+                        candidate_text = next_line[: next_label.start()] if next_label else next_line
+                        number = number_re.search(candidate_text)
+                        if number:
+                            value_text = candidate_text
+                            value_offset = offsets[next_index] + number.start()
+                            chosen = number
+                            break
+                    if not value_text:
+                        continue
             value = float(chosen.group(0).replace(",", ""))
             lowered = text.casefold()
             unit = "USD_thousands" if "in thousands" in lowered else "USD_millions" if "in millions" in lowered else "USD"
-            quote = row_text[: chosen.end()].strip()
+            quote_start = offsets[index] + (label.start() if number_re.search(before) else 0)
+            quote_end = value_offset + len(chosen.group(0))
+            quote = text[quote_start:quote_end].strip()
             candidate = Metric(
                 id="met_total_debt_table",
                 entity=entity,
