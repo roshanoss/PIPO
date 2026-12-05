@@ -145,6 +145,17 @@ async def _from_modules(run: Run, bundle: RunBundle) -> RunBundle:
     )
 
 
+def _target_cik(bundle: RunBundle) -> str:
+    """CIK of the company being valued: its S-1, otherwise the first filing that has one."""
+    for filing in bundle.filings:
+        if filing.form == "S-1" and filing.cik.strip():
+            return filing.cik.strip()
+    for filing in bundle.filings:
+        if filing.cik.strip():
+            return filing.cik.strip()
+    return bundle.run.cik.strip()
+
+
 def _emit(store: Store, run_id: str, stage: str, message: str) -> None:
     store.append_event(
         {"id": f"evt_{uuid.uuid4().hex[:12]}", "runId": run_id, "stage": stage, "message": message, "at": _now()}
@@ -176,6 +187,13 @@ async def orchestrate(run_id: str, store: Store | None = None) -> None:
 
     if live_failed:
         _emit(store, run_id, "ingesting", "Live data failed; showing the demo company.")
+
+    if not run.cik.strip():
+        cik = _target_cik(bundle)
+        if cik:
+            run = run.model_copy(update={"cik": cik})
+            current = store.get_run(run_id) or raw
+            store.save_run({**current, "cik": run.cik})
 
     notes: dict[str, str] = {}
     for peer in bundle.peers:

@@ -103,6 +103,27 @@ def test_passage_returns_the_quoted_source():
     assert quote in passage.json()["text"]
 
 
+def test_missing_cik_is_filled_from_the_s1():
+    run_id = _start()
+    bundle = client.get(f"/runs/{run_id}")
+    assert bundle.status_code == 200, bundle.text
+    body = bundle.json()
+    assert body["run"]["cik"] == "0001999001"
+    s1 = [row for row in body["filings"] if row["form"] == "S-1" and row["cik"] == body["run"]["cik"]]
+    assert s1
+
+
+def test_provided_cik_is_kept():
+    response = client.post(
+        "/runs",
+        json={"company": "Northwind Ledger, Inc.", "asOf": "2026-11-20", "mode": "backtest", "cik": "0001234567"},
+    )
+    assert response.status_code == 200, response.text
+    bundle = client.get(f"/runs/{response.json()['id']}")
+    assert bundle.status_code == 200, bundle.text
+    assert bundle.json()["run"]["cik"] == "0001234567"
+
+
 def test_get_run_returns_the_bundle():
     from shared.schemas import RunBundle
 
