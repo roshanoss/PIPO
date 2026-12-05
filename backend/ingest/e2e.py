@@ -64,6 +64,41 @@ def _merge_metrics(*groups) -> list:
     return list(merged.values())
 
 
+def _share_quote_from_number(metric, chunks):
+    """Recover a share count quote without guessing: number and share word must share a line."""
+    value = abs(float(metric.value))
+    forms = {f"{value:,.0f}", f"{value:.0f}"}
+    for passage in chunks:
+        for form in forms:
+            start = passage.text.find(form)
+            while start >= 0:
+                end = start + len(form)
+                line_start = passage.text.rfind("\n", 0, start)
+                line_end = passage.text.find("\n", end)
+                if line_start < 0:
+                    line_start = 0
+                if line_end < 0:
+                    line_end = len(passage.text)
+                quote = passage.text[line_start:line_end].strip()
+                if quote and re.search(r"shares|stock|outstanding|offering", quote, re.I):
+                    fixed = metric.model_copy(
+                        update={
+                            "source": metric.source.model_copy(
+                                update={
+                                    "filingId": passage.filingId,
+                                    "passageId": passage.id,
+                                    "quote": quote,
+                                }
+                            )
+                        }
+                    )
+                    verified = verify_metric(fixed, chunks)
+                    if verified.verified:
+                        return verified
+                start = passage.text.find(form, start + 1)
+    return metric
+
+
 def _reattach_quotes(metrics, chunks):
     """Repair a model quote attached to the wrong passage, then verify again."""
     normalized = [(normalize_ws(p.text), p) for p in chunks]
@@ -82,6 +117,8 @@ def _reattach_quotes(metrics, chunks):
                     )
                     metric = verify_metric(fixed, chunks)
                     break
+        if not metric.verified and metric.name == "shares_outstanding_post_ipo":
+            metric = _share_quote_from_number(metric, chunks)
         repaired.append(metric)
     return repaired
 
