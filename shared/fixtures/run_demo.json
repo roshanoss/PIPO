@@ -202,6 +202,21 @@
       "status": "ok"
     },
     {
+      "id": "met_price_high_s1a2",
+      "entity": "Northwind Ledger, Inc.",
+      "name": "price_range_high",
+      "value": 28.0,
+      "unit": "USD_per_share",
+      "period": "IPO",
+      "source": {
+        "filingId": "fil_s1a2",
+        "passageId": "psg_s1a2_offering",
+        "quote": "between $26.00 and $28.00 per share"
+      },
+      "verified": true,
+      "status": "ok"
+    },
+    {
       "id": "met_net_loss_fy25_mdna",
       "entity": "Northwind Ledger, Inc.",
       "name": "net_loss",
