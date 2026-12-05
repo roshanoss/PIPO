@@ -18,11 +18,14 @@ export function fromMetric(metric: Metric, label: string): SourceTarget {
   };
 }
 
-type Props = SourceTarget;
+interface Props extends SourceTarget {
+  /** An older value replaced by a later filing: struck through, muted. */
+  superseded?: boolean;
+}
 
 // Every displayed number goes through ValueCell: formatted by lib/format.ts,
 // clickable, and opens its source passage in the drawer.
-export function ValueCell(props: Props) {
+export function ValueCell({ superseded = false, ...props }: Props) {
   const { target, openSource } = useSourceDrawer();
   const formatted = formatMetric(props.value, props.unit);
   const isOpen = isSameSource(target, props);
@@ -33,9 +36,11 @@ export function ValueCell(props: Props) {
       onClick={(event) => openSource(props, event.currentTarget)}
       aria-label={`${props.label} ${formatted}${
         props.needsReview ? ", needs review" : ""
-      }, open source`}
+      }${superseded ? ", superseded" : ""}, open source`}
       aria-expanded={isOpen}
-      className={`group inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-medium tabular-nums text-ink outline-none transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-focus ${
+      className={`group inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 font-medium tabular-nums outline-none ${
+        superseded ? "text-ink-muted line-through" : "text-ink"
+      } transition-colors duration-150 ease-out focus-visible:ring-2 focus-visible:ring-focus ${
         isOpen ? "bg-selected" : props.needsReview ? "bg-warning-bg" : ""
       }`}
     >

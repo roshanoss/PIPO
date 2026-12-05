@@ -82,3 +82,16 @@ export function formatMetricName(name: string): string {
   const words = name.replace(/_/g, " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+// "2026-10-20" → "Oct 20" (plain date, no timezone shift)
+export function formatShortDate(isoDate: string): string {
+  const [year, month, day] = isoDate.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return isoDate;
+  return shortDateFormat.format(new Date(Date.UTC(year, month - 1, day)));
+}
