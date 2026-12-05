@@ -4,7 +4,7 @@
 
 Dark only. Hackathon edition: a dark, cinematic finance console built to impress in a 90-second demo, while staying restrained and readable. Deep near-black layered surfaces, cool grey text, one luminous accent, and glow used only to mark meaning (agent working, verified, flagged, revealed). Numbers stay crisp and calm; the drama lives in motion. Trust is visible: every number is clickable and opens its highlighted source.
 
-A light, Rogo-style version for after the hackathon is saved in `context/post-hackathon/ui-context-light.md`. Do not use it now.
+A light, Rogo-style version exists outside this repo for after the hackathon. Do not use it now.
 
 Avoid: neon overload, more than one accent hue, glow on body text, gradients behind tables, animation that delays reading a number, 3D (out of scope per the team plan).
 

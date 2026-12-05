@@ -37,7 +37,7 @@ Update this file after every meaningful implementation change.
 
 - Spec-driven workflow with six context files, so the AI agent builds against defined rules instead of guessing.
 - Frontend builds against `shared/fixtures/run_demo.json` first, so UI work is not blocked on the backend; `shared/schemas.ts` is the boundary.
-- Hackathon UI follows the team plan: dark theme, framer-motion, hand-built SVG football field, no 3D. The light Rogo-style version is saved for after the hackathon.
+- Hackathon UI follows the team plan: dark theme, framer-motion, hand-built SVG football field, no 3D. A light Rogo-style version is kept outside this repo for after the hackathon.
 - All financial math lives in backend code, so numbers are exact and auditable.
 - UI uses shadcn/ui primitives restyled with our own tokens (references: Backbase, Adyen), so the app doesn't look like a default template.
 - Public data only (a company that already IPO'd), so no confidential work data is used.
