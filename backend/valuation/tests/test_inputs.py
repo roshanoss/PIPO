@@ -86,6 +86,19 @@ def test_target_shares_prefer_ipo_over_a_dated_total_line():
     assert target.shares == pytest.approx(152.4e6)
 
 
+def test_target_shares_prefer_ipo_total_over_ipo_class():
+    metrics = target_metrics()
+    metrics = [m for m in metrics if m.name != "shares_outstanding_post_ipo"]
+    metrics.extend(
+        [
+            metric("shares_outstanding_post_ipo", 120.0, "shares_millions", "IPO", quote="Total shares outstanding"),
+            metric("shares_outstanding_post_ipo", 100.0, "shares_millions", "IPO", quote="Class A common stock outstanding"),
+        ]
+    )
+    target = build_target_input(COMPANY, metrics)
+    assert target.shares == pytest.approx(120e6)
+
+
 def test_target_missing_shares_is_an_error():
     metrics = [m for m in target_metrics() if m.name != "shares_outstanding_post_ipo"]
     with pytest.raises(InputError, match="post-IPO shares"):

@@ -151,13 +151,13 @@ def _pick(
                 preference = 1
         elif prefer == "shares":
             quote = (metric.source.quote or "").casefold()
+            is_total = "total" in quote or "class a, class b, and class c" in quote
             # The post-IPO share count is an IPO fact, not a dated balance-sheet
-            # fact. Keep it ahead of every dated count even when the dated line
-            # happens to say "Total shares".
+            # fact. Keep every IPO count ahead of dated counts, then prefer the
+            # total line within the IPO bucket over a single share class.
             if period.upper() == "IPO":
-                preference = 2
-            elif "total" in quote or "class a, class b, and class c" in quote:
-                # Within an IPO/dated tie, prefer a total line over a single class.
+                preference = 3 if is_total else 2
+            elif is_total:
                 preference = 1
         if prefer == "cash":
             # Recency matters more than line-item wording: an older, narrower
